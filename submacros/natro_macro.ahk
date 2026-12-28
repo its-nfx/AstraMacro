@@ -4413,7 +4413,7 @@ DiscordLink(*){
 	nm_RunDiscord("invite/xbkXjwWh8U")
 }
 GitHubRepoLink(*){
-	Run "https://github.com/NatroTeam/NatroMacro"
+	Run "https://github.com/its-nfx/AstraMacro"
 }
 GitHubReleaseLink(*){
 	Run "https://github.com/NatroTeam/NatroMacro/releases"
