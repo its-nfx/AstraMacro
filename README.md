@@ -8,22 +8,19 @@ Thanks for downloading Natro Macro!
 
 To start the macro, just open 'START.bat'!
 
-If you need help or want to discuss, join our Discord server!
+For help, visit https://github.com/its-nfx/AstraMacro/issues
 
 Feel free to give us a Star on GitHub!
 
 IMPORTANT:
-Make sure you are only downloading from an official source!
-The only official sources are:
- - our GitHub page (https://github.com/NatroTeam/NatroMacro)
- - our Discord server (https://discord.gg/natromacro)
+Astra Macro repository: https://github.com/its-nfx/AstraMacro
 
 >>> IGNORE BELOW THIS LINE <<<
 -->
 
 <!-- no official site warning -->
 > [!CAUTION]
-> We do **not** have a website. The only official place to download Natro Macro is this repository and [discord.gg/natromacro][discord-link].
+> This is the independent Astra Macro fork. For the original project, visit [Natro Macro](https://github.com/NatroTeam/NatroMacro).
 
 <div align="center">
 
@@ -37,7 +34,6 @@ The only official sources are:
 <!-- shields and contents -->
 [![][latest-release-shield]][latest-release-link]
 [![][downloads-shield]][downloads-link]
-[![][discord-shield]][discord-link]
 <br>
 An open-source Bee Swarm Simulator macro written in AutoHotkey!<br>
 </div>
@@ -50,20 +46,9 @@ An open-source Bee Swarm Simulator macro written in AutoHotkey!<br>
 3. Run `START.bat` and wait for the macro to load
 
 
-<a name="community"><h2>🌎 Community</h2></a>
+## Astra Macro support
 
-[**Join us on Discord!**][discord-link]
-
-This is where you can connect with the community, access guides and help channels, and download custom patterns, paths, and themes!
-
-Discord is our main platform for troubleshooting and update news!
-
-<a href="https://discord.gg/natromacro">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="http://invidget.switchblade.xyz/natromacro?theme=light"> <!-- light theme -->
-    <img alt="discord-invite-widget" width=500 src="http://invidget.switchblade.xyz/natromacro"> <!-- dark theme -->
-  </picture>
-</a>
+[Search existing issues or report a problem](https://github.com/its-nfx/AstraMacro/issues).
 
 
 <h2>⌨️ Natro Macro feedback and development</h2>
@@ -73,8 +58,6 @@ The links below belong to the original Natro Macro project.
 - **Bugs**: If you find an issue or run into an error message while using the macro, please create a [bug report][bug-report-link].
 - **Suggestions**: If you have an idea for a feature that you'd like to see in the macro, please submit a [suggestion][suggestion-link].
 - **Code/Development**: If you are interested in developing features for the macro, check out the development repository @ [NatroMacroDev][natromacrodev-link]
-
-For discussions, please join us on [Discord][discord-link] instead!
 
 
 <a name="credits"><h2>💝 Credits</h2></a>
@@ -108,11 +91,8 @@ This project is licensed under [GNU GPL v3.0](./LICENSE.md)
 [latest-release-link]: https://github.com/NatroTeam/NatroMacro/releases/latest
 [downloads-shield]: https://img.shields.io/github/downloads/NatroTeam/NatroMacro/total?label=downloads&labelColor=black&color=40ca53&logo=data:image/svg%2bxml;base64,PHN2ZwogICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHBhdGgKICAgICBmaWxsPSIjZmZmIgogICAgIGQ9Ik0gMTIsMC4yMDk2MTUxNSBBIDExLjc5MDM4NSwxMS43OTAzODUgMCAxIDAgMjMuNzkwMzg1LDEyIDExLjc5MDM4NSwxMS43OTAzODUgMCAwIDAgMTIsMC4yMDk2MTUxNSBaIE0gOS4zMDAwMDE5LDkuOTgzODQ0MiAxMC44MjA5NjIsMTEuNTE2NTk0IFYgNC45MjU3NjkxIGggMi4zNTgwNzYgViAxMS41MTY1OTQgTCAxNC42OTk5OTgsOS45OTU2MzQ2IDE2LjM2MjQ0MiwxMS42NTgwNzkgMTIsMTYuMDIwNTIxIDcuNjI1NzY3MiwxMS42NTgwNzkgWiBNIDE2LjcxNjE1NCwxOS4wNzQyMzEgSCA3LjI4Mzg0NjEgdiAtMi4zNTgwNzcgaCA5LjQzMjMwNzkgeiIKICAgICAvPgo8L3N2Zz4K
 [downloads-link]: https://github.com/NatroTeam/NatroMacro/releases
-[discord-shield]: https://img.shields.io/discord/1012610056921038868?logo=discord&logoColor=white&label=discord&labelColor=black&color=5865f2
-[discord-link]: https://discord.gg/natromacro
 [credits-link]: https://github.com/NatroTeam/.github/blob/main/CREDITS.md
 [bug-report-link]: https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=bug%2Cneeds+triage&projects=&template=bug.yml
 [suggestion-link]: https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=suggestion%2Cneeds+triage&projects=&template=suggestion.yml
 [github-profile-link]: http://github.com/NatroTeam
-[discord-banner-link]: https://invidget.switchblade.xyz/natromacro
 [natromacrodev-link]: https://github.com/NatroTeam/NatroMacroDev

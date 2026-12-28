@@ -35,7 +35,7 @@ if "%exe_missing%" == "1" (
 	echo %red% 3. Run START.bat%reset%
 	echo:
 	echo %red%Note: Both Natro Macro and AutoHotkey are safe and work fine with Microsoft Defender^^!%reset%
-	echo %red%Join our Discord server for support: discord.gg/natromacro%reset%
+	echo %red%For help, visit https://github.com/its-nfx/AstraMacro/issues%reset%
 	echo:
 	<nul set /p "=%red%Press any key to exit . . . %reset%"
 	pause >nul
@@ -80,7 +80,7 @@ if not [!grandparent!] == [] (
 echo %red%Unable to automatically extract Natro Macro^^!%reset%
 echo %red% - If you have already extracted, you are missing important files, please re-extract.%reset%
 echo %red% - If you have not extracted, you may have to manually extract the zipped folder.%reset%
-echo %red%Join our Discord server for support: discord.gg/natromacro%reset%
+echo %red%For help, visit https://github.com/its-nfx/AstraMacro/issues%reset%
 echo:
 <nul set /p "=%red%Press any key to exit . . . %reset%"
 pause >nul

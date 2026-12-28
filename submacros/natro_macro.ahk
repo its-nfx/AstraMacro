@@ -221,15 +221,8 @@ nm_importPatterns()
 						Pattern files can execute any AutoHotkey code, including potentially malicious code.
 						You should only run patterns from sources you trust.
 
-						We provide a few sources for trusted pattern downloads, including:
-						
-						- Our discord server, in the #patterns channel
-						- https://github.com/NatroTeam/Paths-Patterns, a collection of verified patterns
-
-						We review every pattern or path submitted to these sources, so you can be sure that they are 100% safe.
-
-						HOWEVER, you should not download a pattern from a stranger telling you to test out their pattern.
-						If all else fails, just download it from the sources above.
+						Pattern collection maintained by Natro Team: https://github.com/NatroTeam/Paths-Patterns
+						Review the code before running any pattern, especially files sent by strangers.
 
 
 						IMPORTANT!! READ THIS WHOLE MESSAGE
@@ -2407,7 +2400,6 @@ nm_AutoUpdateHandler(req)
 			VersionWidth += 16
 			MainGui["VersionText"].Move(494 - VersionWidth), MainGui["VersionText"].Redraw()
 			MainGui["ImageGitHubLink"].Move(494 - VersionWidth - 23), MainGui["ImageGitHubLink"].Redraw()
-			MainGui["ImageDiscordLink"].Move(494 - VersionWidth - 48), MainGui["ImageDiscordLink"].Redraw()
 			try MainGui["SecretButton"].Move(494-VersionWidth-104), MainGui["SecretButton"].Redraw()
 
 			if (LatestVer != IgnoreUpdateVersion)
@@ -2587,9 +2579,6 @@ DllCall("DeleteObject", "Ptr", hBM)
 hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["githubgui"])
 MainGui.Add("Picture", "+BackgroundTrans x" 494-VersionWidth-23 " y262 w18 h18 vImageGitHubLink", "HBITMAP:*" hBM)
 DllCall("DeleteObject", "Ptr", hBM)
-pBM := Gdip_BitmapConvertGray(bitmaps["discordgui"]), hBM := Gdip_CreateHBITMAPFromBitmap(pBM)
-MainGui.Add("Picture", "+BackgroundTrans x" 494-VersionWidth-48 " y263 w21 h16 vImageDiscordLink", "HBITMAP:*" hBM)
-Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
 
 ; control buttons
 MainGui.SetFont("s8 cDefault Norm", "Tahoma")
@@ -3624,10 +3613,6 @@ nm_LockTabs(lock:=1){
 		MainGui["CurrentFieldDown"].Enabled := 0
 		try MainGui["SecretButton"].Enabled := 0
 
-		pBM := Gdip_BitmapConvertGray(bitmaps["discordgui"]), hBM := Gdip_CreateHBITMAPFromBitmap(pBM)
-		MainGui["ImageDiscordLink"].Value := "HBITMAP:*" hBM, MainGui["ImageDiscordLink"].OnEvent("Click", DiscordLink, 0)
-		Gdip_DisposeImage(pBM), DllCall("DeleteObject", "Ptr", hBM)
-
 		MainGui["ImageGitHubLink"].OnEvent("Click", GitHubRepoLink, 0)
 
 		c := "Lock"
@@ -3637,10 +3622,6 @@ nm_LockTabs(lock:=1){
 		MainGui["CurrentFieldUp"].Enabled := 1
 		MainGui["CurrentFieldDown"].Enabled := 1
 		try MainGui["SecretButton"].Enabled := 1
-
-		hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["discordgui"])
-		MainGui["ImageDiscordLink"].Value := "HBITMAP:*" hBM, MainGui["ImageDiscordLink"].OnEvent("Click", DiscordLink)
-		DllCall("DeleteObject", "Ptr", hBM)
 
 		MainGui["ImageGitHubLink"].OnEvent("Click", GitHubRepoLink)
 
@@ -4409,9 +4390,6 @@ nm_saveConfig(GuiCtrl, *){
 }
 
 ;link buttons
-DiscordLink(*){
-	nm_RunDiscord("invite/xbkXjwWh8U")
-}
 GitHubRepoLink(*){
 	Run "https://github.com/its-nfx/AstraMacro"
 }
@@ -4797,7 +4775,7 @@ nm_FDCHelp(*){
 	Field Drift Compensation is a way to stop what we call field drift (AKA falling/running out of the field.)
 	Enabling this checkbox will re-align you to your saturator every so often by searching for the neon blue pixel and moving towards it.
 
-	Note that this feature requires The Supreme Saturator, otherwise you will drift more. If you would like more info, join our Discord.
+	Note that this feature requires The Supreme Saturator, otherwise you will drift more.
 	)", "Field Drift Compensation", 0x40000
 }
 nm_FieldPatternSize(GuiCtrl, *){
@@ -6644,8 +6622,6 @@ nm_MPuffModeHelp(*){ ; disable auto harvest information for manual planters
 	- ?planter smoking [1][2][3]
 	- ?planter harvest [1][2][3]
 	See these planter commands and your planter status using ?planter
-
-	See our Discord server for more details on how to set up and use webhook or remote control!
 	)", "Disable auto harvest", 0x40000
 }
 nm_MPlanterGatherHelp(*){ ; gather in planter field information for manual planters
@@ -8263,7 +8239,7 @@ nm_BitterberryFeeder(*)
 	GetRobloxClientPos(hwnd)
 	offsetY := GetYOffset(hwnd, &offsetfail)
 	if (offsetfail = 1) {
-		MsgBox "Unable to detect in-game GUI offset!``nStopping Feeder!``n``nThere are a few reasons why this can happen, including:``n - Incorrect graphics settings``n - Your `'Experience Language`' is not set to English``n - Something is covering the top of your Roblox window``n``nJoin our Discord server for support and our Knowledge Base post on this topic (Unable to detect in-game GUI offset)!", "WARNING!!", "0x40030"
+		MsgBox "Unable to detect in-game GUI offset!``nStopping Feeder!``n``nThere are a few reasons why this can happen, including:``n - Incorrect graphics settings``n - Your `'Experience Language`' is not set to English``n - Something is covering the top of your Roblox window``n``nFor help, visit https://github.com/its-nfx/AstraMacro/issues", "WARNING!!", "0x40030"
 		ExitApp
 	}
 
@@ -8403,7 +8379,7 @@ nm_BasicEggHatcher(*)
 	GetRobloxClientPos(hwnd)
 	offsetY := GetYOffset(hwnd, &offsetfail)
 	if (offsetfail = 1) {
-		MsgBox "Unable to detect in-game GUI offset!``nStopping Hatcher!``n``nThere are a few reasons why this can happen, including:``n - Incorrect graphics settings``n - Your `'Experience Language`' is not set to English``n - Something is covering the top of your Roblox window``n``nJoin our Discord server for support and our Knowledge Base post on this topic (Unable to detect in-game GUI offset)!", "WARNING!!", 0x40030
+		MsgBox "Unable to detect in-game GUI offset!``nStopping Hatcher!``n``nThere are a few reasons why this can happen, including:``n - Incorrect graphics settings``n - Your `'Experience Language`' is not set to English``n - Something is covering the top of your Roblox window``n``nFor help, visit https://github.com/its-nfx/AstraMacro/issues", "WARNING!!", 0x40030
 		ExitApp
 	}
 	StatusBar := Gui("-Caption +E0x80000 +AlwaysOnTop +ToolWindow -DPIScale")
@@ -9496,7 +9472,7 @@ blc_mutations(*) {
 			return msgbox("You must select at least one bee to run this macro!", "Auto-Jelly", 0x40030)
 		yOffset := GetYOffset(hwndRoblox, &fail)
 		if fail	
-			MsgBox("Unable to detect in-game GUI offset!``nThis means the macro will NOT work correctly!``n``nThere are a few reasons why this can happen:``n- Incorrect graphics settings (check Troubleshooting Guide!)``n- Your Experience Language is not set to English``n- Something is covering the top of your Roblox window``n``nJoin our Discord server for support!", "WARNING!!", 0x1030 " T60")
+			MsgBox("Unable to detect in-game GUI offset!``nThis means the macro will NOT work correctly!``n``nThere are a few reasons why this can happen:``n- Incorrect graphics settings (check Troubleshooting Guide!)``n- Your Experience Language is not set to English``n- Something is covering the top of your Roblox window``n``nFor help, visit https://github.com/its-nfx/AstraMacro/issues", "WARNING!!", 0x1030 " T60")
 		if mgui is Gui
 			mgui.hide()
 		While !stopping {
@@ -22536,7 +22512,7 @@ start(*){
 				- Your 'Experience Language' is not set to English
 				- Something is covering the top of your Roblox window
 
-				Join our Discord server for support and our Knowledge Base post on this topic (Unable to detect in-game GUI offset)!
+				For help, visit https://github.com/its-nfx/AstraMacro/issues
 				)", "WARNING!!", 0x1030 " T60"
 			else 
 				nm_setStatus("Error","`nUnable to detect in-game GUI offset! Please check that all of your settings are correct.")
