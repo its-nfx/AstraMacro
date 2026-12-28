@@ -66,9 +66,9 @@ Discord is our main platform for troubleshooting and update news!
 </a>
 
 
-<a name="contributing"><h2>⌨️ Contributing</h2></a>
+<h2>⌨️ Natro Macro feedback and development</h2>
 
-Natro Macro is an open-source project. We greatly appreciate all contributions, whether you are helping us fix bugs or suggesting new features. If you want to get started, read our [Contributing Guidelines][contributing-link] first.
+The links below belong to the original Natro Macro project.
 
 - **Bugs**: If you find an issue or run into an error message while using the macro, please create a [bug report][bug-report-link].
 - **Suggestions**: If you have an idea for a feature that you'd like to see in the macro, please submit a [suggestion][suggestion-link].
@@ -110,7 +110,6 @@ This project is licensed under [GNU GPL v3.0](./LICENSE.md)
 [downloads-link]: https://github.com/NatroTeam/NatroMacro/releases
 [discord-shield]: https://img.shields.io/discord/1012610056921038868?logo=discord&logoColor=white&label=discord&labelColor=black&color=5865f2
 [discord-link]: https://discord.gg/natromacro
-[contributing-link]: https://github.com/NatroTeam/.github/blob/main/CONTRIBUTING.md
 [credits-link]: https://github.com/NatroTeam/.github/blob/main/CREDITS.md
 [bug-report-link]: https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=bug%2Cneeds+triage&projects=&template=bug.yml
 [suggestion-link]: https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=suggestion%2Cneeds+triage&projects=&template=suggestion.yml
