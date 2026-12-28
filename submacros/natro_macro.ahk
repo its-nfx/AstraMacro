@@ -9079,10 +9079,10 @@ nm_NightAnnouncementHelp(*){
 	)", "Announce Night Detection", 0x40000
 }
 nm_ReportBugButton(*){
-	Run "https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=bug%2Cneeds+triage&projects=&template=bug.yml"
+	Run "https://github.com/its-nfx/AstraMacro/issues/new?template=bug.yml"
 }
 nm_MakeSuggestionButton(*){
-	Run "https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=suggestion%2Cneeds+triage&projects=&template=suggestion.yml"
+	Run "https://github.com/its-nfx/AstraMacro/issues/new?template=suggestion.yml"
 }
 blc_mutations(*) {
 	global
