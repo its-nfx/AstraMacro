@@ -114,6 +114,9 @@ OnMessage(0x0020, nm_WM_SETCURSOR)
 ; set version identifier
 VersionID := "1.1.2"
 
+; Astra AST-001: keep the upstream updater dormant until Astra releases are supported.
+nm_UpdatesEnabled() => false
+
 ;initial load warnings
 if (A_ScreenDPI != 96)
 	MsgBox "
@@ -2373,7 +2376,7 @@ nm_AutoUpdateHandler(req)
 	global
 	local release, releases
 
-	if (req.readyState != 4)
+	if (!nm_UpdatesEnabled() || req.readyState != 4)
 		return
 
 	if (req.status = 200)
@@ -2416,6 +2419,8 @@ nm_AutoUpdateGUI(*)
 {
 	global
 	local size, downloads, posW, hBM, UpdateText, GuiCtrl
+	if !nm_UpdatesEnabled()
+		return
 	GuiClose(*){
 		if (IsSet(UpdateGui) && IsObject(UpdateGui))
 			UpdateGui.Destroy(), UpdateGui := ""
@@ -2499,6 +2504,8 @@ nm_NeverButton(*)
 nm_UpdateButton(*)
 {
 	global latest_release, VersionID, UpdateGui
+	if !nm_UpdatesEnabled()
+		return
 	url := latest_release["assets"][1]["browser_download_url"]
 	olddir := A_WorkingDir
 	CopySettings := UpdateGui["CopySettings"].Value
@@ -2598,8 +2605,9 @@ TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Setting
 (TabCtrl := MainGui.Add("Tab", "x0 y-1 w500 h240 -Wrap", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
 SendMessage 0x1331, 0, 20, , TabCtrl ; set minimum tab width
 ; check for update
-try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
-, Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
+if nm_UpdatesEnabled()
+	try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
+	, Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
 ; open Timers
 if (TimersOpen = 1)
 	run '"' exe_path32 '" /script "' A_WorkingDir '\submacros\PlanterTimers.ahk"'
@@ -4354,8 +4362,8 @@ nm_TabSettingsUnLock(){
 	MainGui["DetectedApplicationHelp"].Enabled := 1
 	MainGui["NewWalkHelp"].Enabled := 1
 	MainGui["ClaimMethodHelp"].Enabled := 1
-	MainGui["RCLeft"].Enabled := 1
-	MainGui["RCRight"].Enabled := 1
+	MainGui["RCLeft"].Enabled := nm_UpdatesEnabled()
+	MainGui["RCRight"].Enabled := nm_UpdatesEnabled()
 }
 nm_TabMiscLock(){
 	MainGui["BasicEggHatcherButton"].Enabled := 0
