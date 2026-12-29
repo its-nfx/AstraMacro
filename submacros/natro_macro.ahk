@@ -30,6 +30,7 @@ You should have received a copy of the license along with Natro Macro. If not, p
 #Include "DurationFromSeconds.ahk"
 #Include "nowUnix.ahk"
 #Include "Beesmas.ahk"
+#Include "MacroTrace.ahk"
 #Include "ErrorHandling.ahk"
 #Include "HashFile.ahk"
 
@@ -2051,7 +2052,14 @@ nm_importManualPlanters()
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; DECLARE GLOBALS AND PREPARE GUI
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-try Hotkey StopHotkey, stop, "On"
+OnError(nm_TraceError, -1)
+nm_Trace("session started")
+try {
+	Hotkey StopHotkey, stop, "On"
+	nm_Trace("stop hotkey enabled")
+} catch {
+	nm_Trace("stop hotkey registration failed")
+}
 
 pToken := Gdip_Startup()
 currentWalk := {pid:"", name:""} ; stores "pid" (script process ID) and "name" (pattern/movement name)
@@ -3577,6 +3585,7 @@ nm_PauseButton(GuiCtrl, *){
 }
 nm_StopButton(GuiCtrl, *){
 	MouseGetPos , , , &hCtrl, 2
+	nm_Trace("stop button accepted=" (hCtrl = GuiCtrl.Hwnd))
 	if (hCtrl = GuiCtrl.Hwnd)
 		return stop()
 }
@@ -11006,6 +11015,7 @@ nm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 		;check to make sure there is no Memory Match
 		nm_SolveMemoryMatch()
 
+		nm_Trace("reset attempt=" A_Index " offset=" offsetY " suspended=" A_IsSuspended " critical=" A_IsCritical)
 		nm_setStatus("Resetting", "Character " . Mod(A_Index, 10))
 		MouseMove windowX+350, windowY+offsetY+100
 		PrevKeyDelay:=A_KeyDelay
@@ -11033,21 +11043,25 @@ nm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 
 		; hive check
 		if !atHive() && nm_DetectSpawn() {
+			nm_Trace("spawn detected, walking to hive")
 			Sleep 500
 			GetRobloxClientPos(hwnd)
 			MouseMove windowX+350, windowY+offsetY+100
 			send "{" ZoomOut " 8}"
 			movement := nm_spawnMoveTo(slotMove[HiveSlot])
 			nm_createWalk(movement)
-			KeyWait "F14", "D T5 L"
-			KeyWait "F14", "T20 L"
+			walkStarted := KeyWait("F14", "D T5 L")
+			walkFinished := KeyWait("F14", "T20 L")
 			nm_endWalk()
+			nm_Trace("hive walk started=" walkStarted " finished=" walkFinished)
 			sleep 500
 			if atHive()
 				HiveConfirmed := 1
 		} else {
+			nm_Trace("checking hive camera")
 			nm_SetHiveCameraDirection(4)
 		}
+		nm_Trace("reset hive confirmed=" HiveConfirmed)
 	}
 	;convert
 	(convert=1) && nm_convert()
@@ -11068,10 +11082,10 @@ nm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 		ActivateRoblox()
 		GetRobloxClientPos()
 		pBMScreen := Gdip_BitmapFromScreen(windowX + windowWidth // 2 - 150 "|" windowY + GetYOffset() + 40 "|350|60")
-		success := (Gdip_ImageSearch(pBMScreen, bitmaps["colhey"],,,,,,5) = 1)
+		matches := Gdip_ImageSearch(pBMScreen, bitmaps["colhey"],,,,,,5)
 		Gdip_DisposeImage(pBMScreen)
-
-		return success
+		nm_Trace("hive prompt colhey=" matches)
+		return matches = 1
 	}
 }
 nm_HealthBar() { 
@@ -11117,6 +11131,7 @@ nm_DetectSpawn() { ; some of the code was from hive check, repurposing it here s
 			}
 		}
 		Gdip_DisposeImage(pBMScreen)
+		nm_Trace("spawn miss hits=" s "/" sconf)
 		sendinput "{" RotRight " 4}"
 	}
 	;rotate back
@@ -11180,12 +11195,14 @@ nm_SetHiveCameraDirection(rotations){
 			if (s >= sconf) {
 				Gdip_DisposeImage(pBMScreen)
 				HiveConfirmed := 1
+				nm_Trace("hive camera matched hits=" s "/" sconf)
 				sendinput "{" RotRight " 4}" (hivedown ? ("{" RotUp "}") : "")
 				Send "{" ZoomOut " 5}"
 				return 1
 			}
 		}
 		Gdip_DisposeImage(pBMScreen)
+		nm_Trace("hive camera miss hits=" s "/" sconf)
 		sendinput "{" RotRight " " rotations "}" ((maxindex/2 = A_Index) ? ("{" ((hivedown := !hivedown) ? RotDown : RotUp) "}") : "")
 	}
 }
@@ -22164,15 +22181,19 @@ mp_HarvestPlanter(PlanterIndex) {
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; TIMER FUNCTIONS
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-getout(*){
+getout(exitReason, *){
 	global
+	nm_Trace("exit entered reason=" exitReason)
 	nm_saveGUIPos()
 	nm_endWalk()
+	nm_Trace("exit walk stopped")
 	DetectHiddenWindows 1
 	try IniWrite !!WinExist("PlanterTimers.ahk ahk_class AutoHotkey"), "settings\nm_config.ini", "Planters", "TimersOpen"
 	CloseScripts()
+	nm_Trace("exit scripts closed")
 	try Gdip_Shutdown(pToken)
 	DllCall(A_WorkingDir "\nm_image_assets\Styles\USkin.dll\USkinExit")
+	nm_Trace("exit complete")
 }
 
 Background(){
@@ -22332,6 +22353,7 @@ start(*){
 	disconnectCheck()
 	nm_setShiftLock(0)
 	offsetY := GetYOffset((hRoblox := GetRobloxHWND()), &offsetfail)
+	nm_Trace("start pollen failed=" offsetfail " offset=" offsetY)
 
 	;addition warnings after roblox window is confirmed
 	if !ForceStart {
@@ -22478,16 +22500,20 @@ start(*){
 	nm_Start()
 }
 ;STOP MACRO
-stop(*){
+stop(args*){
 	global
+	nm_Trace("stop entered source=" (args.Length = 1 ? "hotkey" : args.Length = 3 ? "tray" : "direct"))
 	try {
 		Hotkey StopHotkey, "Off"
 		Hotkey PauseHotkey, "Off"
 		Hotkey StartHotkey, "Off"
 	}
+	nm_Trace("stop ending walk")
 	nm_endWalk()
+	nm_Trace("stop releasing input")
 	sendinput "{" FwdKey " up}{" BackKey " up}{" LeftKey " up}{" RightKey " up}{" SC_Space " up}"
 	Click "Up"
+	nm_Trace("stop saving stats")
 	if(MacroState) {
 		TotalRuntime:=TotalRuntime+(nowUnix()-MacroStartTime)
 		SessionRuntime:=SessionRuntime+(nowUnix()-MacroStartTime)
@@ -22506,10 +22532,13 @@ stop(*){
 	IniWrite SessionGatherTime, "settings\nm_config.ini", "Status", "SessionGatherTime"
 	IniWrite TotalConvertTime, "settings\nm_config.ini", "Status", "TotalConvertTime"
 	IniWrite SessionConvertTime, "settings\nm_config.ini", "Status", "SessionConvertTime"
+	nm_Trace("stop stats saved")
 	nm_setStatus("End", "Macro")
 	DetectHiddenWindows 1
 	MacroState:=0
+	nm_Trace("stop reloading")
 	Reload
+	nm_Trace("stop reload returned")
 	Sleep 10000
 }
 ;PAUSE MACRO
