@@ -59,13 +59,13 @@
             <Button Name="SessionTab" Classes="nav active" AutomationProperties.Name="Session" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" VerticalAlignment="Center"/>
-              <TextBlock Text="Session"/>
+              <TextBlock Text="Session" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
           <Button Name="LogsTab" Classes="nav" AutomationProperties.Name="Logs" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
             <StackPanel Orientation="Horizontal" Spacing="7">
               <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A5;" VerticalAlignment="Center"/>
-              <TextBlock Text="Logs"/>
+              <TextBlock Text="Logs" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
           </StackPanel>
