@@ -11089,9 +11089,10 @@ nm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 		pBMScreen := Gdip_BitmapFromScreen(windowX + windowWidth // 2 - 150 "|" windowY + GetYOffset() + 40 "|350|60")
 		matches := Gdip_ImageSearch(pBMScreen, bitmaps["colhey"],,,,,,5)
 		currentPrompt := (matches != 1) && HasHiveCollectPrompt(pBMScreen)
+		makePrompt := (matches != 1) && !currentPrompt && HasMakeHoneyPrompt(pBMScreen)
 		Gdip_DisposeImage(pBMScreen)
-		nm_Trace("hive prompt colhey=" matches " fallback=" currentPrompt)
-		return (matches = 1) || currentPrompt
+		nm_Trace("hive prompt colhey=" matches " fallback=" currentPrompt " make=" makePrompt)
+		return (matches = 1) || currentPrompt || makePrompt
 	}
 }
 nm_HealthBar() { 
@@ -11108,7 +11109,7 @@ nm_HealthBar() {
 }
 nm_ConfirmAtHive(){
 	pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-200 "|" windowY+offsetY "|400|125")
-	if ((Gdip_ImageSearch(pBMScreen, bitmaps["makehoney"], , , , , , 2, , 2) = 1)
+	if (HasMakeHoneyPrompt(pBMScreen)
 		|| (Gdip_ImageSearch(pBMScreen, bitmaps["collectpollen"], , , , , , 2, , 2) = 1)
 		|| HasHiveCollectPrompt(pBMScreen)){
 		Gdip_DisposeImage(pBMScreen)
@@ -16988,7 +16989,9 @@ nm_convert(){
 		Gdip_DisposeImage(pBMScreen)
 		return
 	}
-	if (Gdip_ImageSearch(pBMScreen, bitmaps["makehoney"], , , , , , 2, , 2) = 1) {
+	makePrompt := HasMakeHoneyPrompt(pBMScreen)
+	nm_Trace("convert make=" makePrompt)
+	if makePrompt {
 		SendInput "{" SC_E " down}"
 		Sleep 100
 		SendInput "{" SC_E " up}"
@@ -17022,7 +17025,7 @@ nm_convert(){
 			}
 			GetRobloxClientPos(hwnd)
 			pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-200 "|" windowY+offsetY+36 "|" windowWidth//2+200 "|" windowHeight-offsetY-36)
-			if (Gdip_ImageSearch(pBMScreen, bitmaps["makehoney"], , , , 400, 120, 2, , 2) = 1) {
+			if HasMakeHoneyPrompt(pBMScreen, 400, 120) {
 				SendInput "{" SC_E " down}"
 				Sleep 100
 				SendInput "{" SC_E " up}"
@@ -17092,7 +17095,7 @@ nm_convert(){
 					click
 				}
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-200 "|" windowY+offsetY+36 "|" windowWidth//2+200 "|" windowHeight-offsetY-36)
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["makehoney"], , , , 400, 120, 2, , 2) = 1) {
+				if HasMakeHoneyPrompt(pBMScreen, 400, 120) {
 					SendInput "{" SC_E " down}"
 					Sleep 100
 					SendInput "{" SC_E " up}"

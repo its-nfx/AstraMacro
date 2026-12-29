@@ -1,6 +1,34 @@
 ; Empty backpack: "To Make Honey, Collect Pollen / From Flower Fields".
 ; Sample "From F" on the second line, including blue gaps to reject solid white.
 bitmaps["hive_collect_current"] := CreateHiveCollectMask()
+bitmaps["makehoney_current"] := CreateMakeHoneyMask()
+
+; Match "Make H" rather than the shared "Honey" in the stop prompt.
+CreateMakeHoneyMask() {
+	local mask, row, x
+	mask := Gdip_CreateBitmap(147, 34)
+	for row in [
+		[0, 0,2,24,60,124,126,142,144,146],
+		[5, 0,4,20,24,58,60,124,144],
+		[10, 0,6,16,22,38,42,46,60,68,72,90,94,124,144],
+		[15, 2,8,16,22,48,58,66,86,100,124,130,136,142,146],
+		[20, 0,10,14,24,34,40,48,60,68,84,90,96,100,124,144],
+		[25, 2,12,22,34,48,58,70,86,126,144],
+		[30, 0,12,24,36,46,58,74,88,96,124,144],
+		[33, 2,24,38,44,50,60,76,92,96,126,144]
+	] {
+		loop row.Length - 1
+			Gdip_SetPixel(mask, row[A_Index + 1], row[1], 0xfff7fff9)
+	}
+	for x in [12, 32, 46, 72, 90, 110, 134]
+		Gdip_SetPixel(mask, x, 0, 0xff558ad2)
+	return mask
+}
+
+HasMakeHoneyPrompt(frame, right := 0, bottom := 0) {
+	return (Gdip_ImageSearch(frame, bitmaps["makehoney"], , , , right, bottom, 2, , 2) = 1)
+		|| (Gdip_ImageSearch(frame, bitmaps["makehoney_current"], , , , right, bottom, 50, , 2) = 1)
+}
 
 CreateHiveCollectMask() {
 	local mask, row, x

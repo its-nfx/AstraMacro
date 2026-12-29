@@ -7,6 +7,7 @@
 OnError((err, *) => (FileAppend(err.Message " at " err.Line "`n", "*"), ExitApp(1)))
 token := Gdip_Startup()
 bitmaps := Map()
+#Include ..\nm_image_assets\convert\bitmaps.ahk
 #Include ..\nm_image_assets\reset\hive_prompt.ahk
 
 CheckHiveFrame(color, showText, expected) {
@@ -30,7 +31,29 @@ CheckHiveFrame(0xff588fff, true, true)
 CheckHiveFrame(0xff506cca, false, false)
 CheckHiveFrame(0xffffffff, false, false)
 CheckHiveFrame(0xff111111, true, false)
-Gdip_DisposeImage(bitmaps["hive_collect_current"])
+CheckMakeFrame(key, left, expected) {
+	frame := Gdip_CreateBitmap(600, 150)
+	graphics := Gdip_GraphicsFromImage(frame)
+	Gdip_GraphicsClear(graphics, 0xff558ad2)
+	if key != "" {
+		needle := bitmaps[key]
+		Gdip_GetImageDimensions(needle, &w, &h)
+		Gdip_DrawImage(graphics, needle, left, 15, w, h, 0, 0, w, h)
+	}
+	Gdip_DeleteGraphics(graphics)
+	found := HasMakeHoneyPrompt(frame, 400, 120)
+	Gdip_DisposeImage(frame)
+	if found != expected
+		throw Error("Unexpected Make Honey result for " key)
+}
+
+CheckMakeFrame("makehoney", 109, true)
+CheckMakeFrame("makehoney_current", 109, true)
+CheckMakeFrame("makehoney_current", 430, false)
+CheckMakeFrame("hive_collect_current", 109, false)
+CheckMakeFrame("", 0, false)
+for bitmapName, bitmapPtr in bitmaps
+	Gdip_DisposeImage(bitmapPtr)
 Gdip_Shutdown(token)
 FileAppend("PASS hive prompt and background checks`n", "*")
 ExitApp 0
