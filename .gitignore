@@ -45,3 +45,8 @@ lib-cov
 /coverage
 /test/test-apps/*/dist
 MMScreenshots/*
+
+# .NET
+**/bin/
+**/obj/
+.vs/
