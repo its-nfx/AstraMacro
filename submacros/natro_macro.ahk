@@ -29,6 +29,7 @@ You should have received a copy of the license along with Natro Macro. If not, p
 #Include "Roblox.ahk"
 #Include "DurationFromSeconds.ahk"
 #Include "nowUnix.ahk"
+#Include "Beesmas.ahk"
 #Include "ErrorHandling.ahk"
 #Include "HashFile.ahk"
 
@@ -3008,11 +3009,8 @@ beesmasActive := 0
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x135 y149 w360 h87 vBeesmasGroupBox", "Beesmas (Inactive)")
 MainGui.SetFont("s8 cDefault Norm", "Tahoma")
-hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["warninggui"])
-MainGui.Add("Picture", "+BackgroundTrans x261 yp w14 h14 vBeesmasFailImage", "HBITMAP:*" hBM).OnEvent("Click", BeesmasActiveFail)
-DllCall("DeleteObject", "ptr", hBM)
-MainGui.Add("Picture", "+BackgroundTrans x247 yp-3 w20 h20 vBeesmasImage")
-(GuiCtrl := MainGui.Add("CheckBox", "x350 yp+4 vBeesmasGatherInterruptCheck Disabled", "Allow Gather Interrupt")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
+MainGui.Add("Button", "x263 y147 w80 h17 vBeesmasModeButton Disabled", "Auto ...").OnEvent("Click", nm_BeesmasMenu)
+(GuiCtrl := MainGui.Add("CheckBox", "x350 y150 vBeesmasGatherInterruptCheck Disabled", "Allow Gather Interrupt")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "x140 yp+14 Section vStockingsCheck Disabled", "Stockings")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vWreathCheck Disabled", "Honey Wreath")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vFeastCheck Disabled", "Feast")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
@@ -3024,11 +3022,7 @@ MainGui.Add("Picture", "+BackgroundTrans x247 yp-3 w20 h20 vBeesmasImage")
 (GuiCtrl := MainGui.Add("CheckBox", "xp+130 ys+6 vSamovarCheck Disabled", "Samovar")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vLidArtCheck Disabled", "Lid Art")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
 (GuiCtrl := MainGui.Add("CheckBox", "xp yp+18 vGummyBeaconCheck Disabled", "Gummy Beacon")).Section := "Collect", GuiCtrl.OnEvent("Click", nm_saveConfig)
-if (EnableBeesmasTime > nowUnix())
-	nm_EnableBeesmas(1)
-else
-	try AsyncHttpRequest("GET", "https://raw.githubusercontent.com/NatroTeam/.github/main/data/beesmas.txt", nm_BeesmasHandler
-, Map("accept", "application/vnd.github.v3.raw", "X-GitHub-Api-Version", "2022-11-28"))
+nm_RefreshBeesmas()
 ;Blender
 MainGui.SetFont("w700")
 MainGui.Add("GroupBox", "x305 y42 w190 h105 vBlenderGroupBox", "Blender")
@@ -3781,6 +3775,7 @@ nm_TabGatherUnLock(){
 }
 nm_TabCollectLock(){
 	global
+	MainGui["BeesmasModeButton"].Enabled := 0
 	;collect
 	MainGui["BlenderAddSlot"].Enabled := 0
 	MainGui["BlenderAdd1"].Enabled := 0
@@ -3871,6 +3866,7 @@ nm_TabCollectLock(){
 }
 nm_TabCollectUnLock(){
 	global
+	MainGui["BeesmasModeButton"].Enabled := 1
 	;collect
 	MainGui["BlenderAddSlot"].Enabled := 1
 	MainGui["BlenderAdd1"].Enabled := 1
@@ -4991,7 +4987,7 @@ nm_WebhookEasterEgg(){
 ; ------------------------
 nm_CollectKillButton(GuiCtrl, *){
 	global
-	static CollectControls := ["CollectGroupBox","DispensersGroupBox","BeesmasGroupBox","BlenderGroupBox","BeesmasFailImage","BeesmasImage"
+	static CollectControls := ["CollectGroupBox","DispensersGroupBox","BeesmasGroupBox","BlenderGroupBox","BeesmasModeButton"
 		,"ClockCheck","MondoBuffCheck","MondoAction","AntPassCheck","AntPassPointText","AntPassBuyCheck","AntPassAction","RoboPassCheck","HoneystormCheck"
 		,"HoneyDisCheck","TreatDisCheck","BlueberryDisCheck","StrawberryDisCheck","CoconutDisCheck","RoyalJellyDisCheck","GlueDisCheck"
 		,"MALeft","MARight","APALeft","APARight"
@@ -5184,59 +5180,6 @@ ba_AddBlenderItem(*){
 		MainGui["BlenderItem" A_Index "Picture"].Visible := 1
 	}
 	BlenderAdd := 0
-}
-nm_BeesmasHandler(req)
-{
-	if (req.readyState != 4)
-		return
-
-	if (req.status = 200)
-		nm_EnableBeesmas(Trim(req.responseText, " `t`r`n"))
-}
-BeesmasActiveFail(*){
-	if MsgBox('
-		(
-		Could not fetch Beesmas data from GitHub!
-		To enable Beesmas features automatically, make sure you have a working internet connection and then reload the macro!
-		
-		If you would like to enable Beesmas manually, select "Yes". This will open a menu where you can specifiy the amount of days you would like to manually enable beesmas for.
-		)', "Error", 0x1134 " Owner" MainGui.Hwnd) != "Yes"
-			return
-	loop {
-		input := InputBox("How many days would you like to enable beesmas for?`r`n1 = 1 day`r`n7 = 1 week`r`n14 = 2 weeks`r`n...`r`nMake sure to round the days up.", "Manual Beesmas Enable", "T30")
-		if (input.Result != "OK")
-			return
-		if (input.Value > 0 && input.Value < 90){
-			IniWrite nowUnix()+Round(input.Value)*86400, "settings\nm_config.ini", "Settings", "EnableBeesmasTime" ; divied by seconds in a day (result is now unix in days)
-			nm_EnableBeesmas(1)
-			return Msgbox("Success! Beesmas is manually enabled for " Round(input.Value) " days.", "Manual Beesmas Enable", "Iconi")
-		}
-		if (input.Value > 90) {
-			if MsgBox("You set the value to be higher than 90, which could be unnecessary. Make sure to set the value according to the beesmas timer on the right of the screen.",  "Manual Beesmas Enable", "IconX 0x5") == "Cancel"
-				return
-		}
-		else if MsgBox("That input doesn't seem right, make sure you're entering a number between 1 and 90.",  "Manual Beesmas Enable", "IconX 0x5") == "Cancel"
-			return
-	}
-}
-nm_EnableBeesmas(toggle){
-	global beesmasActive
-	if toggle {
-		beesmasActive := 1
-
-		MainGui["BeesmasGroupBox"].Text := "Beesmas (Active)"
-
-		hBM := Gdip_CreateHBITMAPFromBitmap(bitmaps["beesmas"])
-		MainGui["BeesmasImage"].Value := "HBITMAP:*" hBM
-		DllCall("DeleteObject", "ptr", hBM)
-
-		for ctrl in ["BeesmasGatherInterruptCheck","StockingsCheck","WreathCheck","FeastCheck","RBPDelevelCheck","GingerbreadCheck","SnowMachineCheck","CandlesCheck","WinterMemoryMatchCheck","SamovarCheck","LidArtCheck","GummyBeaconCheck"]
-			MainGui[ctrl].Enabled := 1, MainGui[ctrl].Value := %ctrl%
-
-		sprinklerImages.Push("saturatorWS")
-		MainGui["BeesmasFailImage"].Value := ""
-	}
-	else MainGui["BeesmasFailImage"].Value := ""
 }
 nm_NightMemoryMatchCheck(*){
 	global NightMemoryMatchCheck
@@ -17374,7 +17317,8 @@ nm_fieldDriftCompensation(){
 }
 nm_LocateSprinkler(&X:="", &Y:=""){ ; find client coordinates of approximately closest saturator to player/center
 	global bitmaps, sprinklerImages
-	n := sprinklerImages.Length
+	images := sprinklerImages ; keep the same set for locking and unlocking
+	n := images.Length
 
 	hwnd := GetRobloxHWND()
 	offsetY := GetYOffset(hwnd)
@@ -17387,7 +17331,7 @@ nm_LocateSprinkler(&X:="", &Y:=""){ ; find client coordinates of approximately c
 	local n1width, n1height, n1Stride, n1Scan, n1BitmapData
 		, n1width, n1height, n2Stride, n2Scan, n2BitmapData
 		, n1width, n1height, n3Stride, n3Scan, n3BitmapData
-	for i,k in sprinklerImages
+	for i,k in images
 	{
 		Gdip_GetImageDimensions(bitmaps[k], &n%i%Width, &n%i%Height)
 		Gdip_LockBits(bitmaps[k], 0, 0, n%i%Width, n%i%Height, &n%i%Stride, &n%i%Scan, &n%i%BitmapData)
@@ -17453,7 +17397,7 @@ nm_LocateSprinkler(&X:="", &Y:=""){ ; find client coordinates of approximately c
 	}
 
 	Gdip_UnlockBits(pBMScreen,&hBitmapData)
-	for i,k in sprinklerImages
+	for i,k in images
 		Gdip_UnlockBits(bitmaps[k],&n%i%BitmapData)
 	Gdip_DisposeImage(pBMScreen)
 
