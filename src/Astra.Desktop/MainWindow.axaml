@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Astra.Desktop" x:Class="Astra.Desktop.MainWindow"
+        Title="Astra · Connection test" Width="870" Height="552" MinWidth="735" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Background="#040914" Foreground="#F3F7FF"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="36"
+        FontFamily="Segoe UI" FontSize="15">
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="16,10"/>
+      <Setter Property="Background" Value="#B60D192B"/>
+      <Setter Property="BorderBrush" Value="#304460"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#B4C7E0"/>
+    </Style>
+    <Style Selector="Button.active">
+      <Setter Property="Background" Value="#CD15335A"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Background" Value="#CF081323"/>
+      <Setter Property="BorderBrush" Value="#344965"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="20"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#9FB6D6"/>
+      <Setter Property="FontSize" Value="14"/>
+    </Style>
+  </Window.Styles>
+  <Grid>
+    <local:Sky IsHitTestVisible="False"/>
+    <Grid ColumnDefinitions="186,*" Margin="0,36,0,0">
+      <Border BorderBrush="#293C55" BorderThickness="0,0,1,0" Padding="14,0,14,22">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="9,0,0,32">
+            <PathIcon Width="40" Height="40" Foreground="White"
+              Data="M0,33 L19,22 11,13 22,19 33,0 26,20 42,18 27,24 32,31 24,27 14,44 18,26 Z"/>
+            <TextBlock Text="Astra" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Spacing="6">
+            <Button Name="SessionTab" Classes="nav active">
+              <StackPanel Orientation="Horizontal" Spacing="13">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" Foreground="#63A9FF" VerticalAlignment="Center"/>
+                <TextBlock Text="Session"/>
+              </StackPanel>
+            </Button>
+            <Button Name="LogsTab" Classes="nav">
+              <StackPanel Orientation="Horizontal" Spacing="13">
+                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A5;" Foreground="#92BFFE" VerticalAlignment="Center"/>
+                <TextBlock Text="Logs"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <TextBlock Grid.Row="2" Classes="muted" Margin="12,0" Text="v0.1.0-dev"/>
+        </Grid>
+      </Border>
+      <Grid Grid.Column="1" Margin="26,0,26,22" RowDefinitions="Auto,*,Auto">
+        <StackPanel Spacing="5" Margin="0,0,0,22">
+          <TextBlock Name="Heading" Text="Session" FontSize="29" FontWeight="SemiBold"/>
+          <TextBlock Classes="muted" Text="Connection test only  ·  No Roblox input"/>
+        </StackPanel>
+        <Border Grid.Row="1" Classes="panel" Name="SessionPanel">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <TextBlock Text="AHK connection" FontSize="19" FontWeight="SemiBold"/>
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="14">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="muted" Text="Test worker"/><TextBlock Grid.Column="1" Text="AutoHotkey v2  ·  32-bit"/></Grid>
+              <Border Height="1" Background="#22344C"/>
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="muted" Text="Process ID"/><TextBlock Grid.Column="1" Name="Pid" Text="—"/></Grid>
+              <Border Height="1" Background="#22344C"/>
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="muted" Text="Session time"/><TextBlock Grid.Column="1" Name="Elapsed" Text="00:00"/></Grid>
+            </StackPanel>
+            <TextBlock Grid.Row="2" Name="Hint" Text="Start a test session for up to 60 seconds." Foreground="#9CC8FF" TextWrapping="Wrap"/>
+          </Grid>
+        </Border>
+        <Border Grid.Row="1" Classes="panel" Name="LogsPanel" IsVisible="False">
+          <ScrollViewer Name="Scroll"><TextBlock Name="History" FontFamily="Consolas" FontSize="14" TextWrapping="Wrap"/></ScrollViewer>
+        </Border>
+        <Border Grid.Row="2" Classes="panel" Margin="0,22,0,0" Padding="16,13">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Ellipse Name="Dot" Width="9" Height="9" Fill="#92A5BD"/>
+            <TextBlock Grid.Column="1" Name="Status" Margin="10,0" VerticalAlignment="Center" Text="Idle"/>
+            <Button Name="Start" Grid.Column="2" Background="#216BD9" BorderBrush="#418DFF" Content="▶   Start    F1" HotKey="F1"/>
+            <Button Name="Stop" Grid.Column="3" Margin="10,0,0,0" IsEnabled="False" Content="■   Stop    F3"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

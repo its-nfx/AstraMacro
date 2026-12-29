@@ -6,7 +6,7 @@ if A_Args.Length != 2 || !RegExMatch(A_Args[1], "^[a-f0-9]{32}$")
 
 id := A_Args[1]
 mode := A_Args[2]
-SetTimer () => ExitApp(9), -60000
+SetTimer () => ExitApp(9), -70000
 h := DllCall("CreateFileW", "Str", "\\.\pipe\astra-" id, "UInt", 0xC0000000,
     "UInt", 0, "Ptr", 0, "UInt", 3, "UInt", 0, "Ptr", 0, "Ptr")
 if h = -1
