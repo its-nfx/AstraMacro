@@ -4,6 +4,8 @@
 
 Astra Macro is an independent fork of [Natro Macro](https://github.com/NatroTeam/NatroMacro) for Bee Swarm Simulator. It builds on Natro 1.1.2 and keeps the original AutoHotkey patterns, routes and INI settings. This development build has not completed in-game testing.
 
+A Windows app built with C# and Avalonia is planned. The current build still uses AutoHotkey. There is no .NET setup step yet.
+
 ## Getting started
 
 1. Download the [Astra Macro source ZIP](https://github.com/its-nfx/AstraMacro/archive/refs/heads/main.zip) or clone this repository. The main branch changes over time.
