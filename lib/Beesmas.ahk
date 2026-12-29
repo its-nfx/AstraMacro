@@ -41,12 +41,15 @@ nm_BeesmasPrompt(*) {
 
 nm_SetBeesmasMode(value, *) {
 	global EnableBeesmasTime
+	previous := A_IsCritical
 	Critical
-	if !MainGui["BeesmasModeButton"].Enabled
-		return
-	IniWrite value, "settings\nm_config.ini", "Settings", "EnableBeesmasTime"
-	EnableBeesmasTime := value
-	nm_RefreshBeesmas()
+	try {
+		if !MainGui["BeesmasModeButton"].Enabled
+			return
+		IniWrite value, "settings\nm_config.ini", "Settings", "EnableBeesmasTime"
+		EnableBeesmasTime := value
+		nm_RefreshBeesmas()
+	} finally Critical previous
 }
 
 nm_RefreshBeesmas() {
@@ -80,8 +83,14 @@ nm_ApplyBeesmasMode() {
 }
 
 nm_BeesmasHandler(id, req) {
-	global beesmasRequest
+	previous := A_IsCritical
 	Critical
+	try nm_ProcessBeesmasReply(id, req)
+	finally Critical previous
+}
+
+nm_ProcessBeesmasReply(id, req) {
+	global beesmasRequest
 	if id != beesmasRequest || req.readyState != 4
 		return
 	try {
@@ -98,14 +107,17 @@ nm_BeesmasHandler(id, req) {
 
 nm_BeesmasFallback() {
 	global beesmasRequest
+	previous := A_IsCritical
 	Critical
-	if !beesmasRequest
-		return
-	SetTimer nm_BeesmasFallback, 0
-	beesmasRequest := 0
-	flag := -1
-	try flag := nm_BeesmasFlag(FileRead("data\beesmas.txt", "UTF-8"))
-	nm_EnableBeesmas(flag = 1, flag = -1 ? "Unavailable" : flag ? "Local On" : "Local Off")
+	try {
+		if !beesmasRequest
+			return
+		SetTimer nm_BeesmasFallback, 0
+		beesmasRequest := 0
+		flag := -1
+		try flag := nm_BeesmasFlag(FileRead("data\beesmas.txt", "UTF-8"))
+		nm_EnableBeesmas(flag = 1, flag = -1 ? "Unavailable" : flag ? "Local On" : "Local Off")
+	} finally Critical previous
 }
 
 nm_EnableBeesmas(active, status := "") {

@@ -42,11 +42,15 @@ try {
 	EnableBeesmasTime := -1
 	nm_RefreshBeesmas()
 	old.Call({readyState:4, status:200, responseText:"1"})
+	Check(A_IsCritical = beforeRefresh, "late reply must not block Stop")
 	Check(!beesmasActive && !MainGui["StockingsCheck"].Enabled, "late reply after Off")
 	EnableBeesmasTime := 0
 	for v in ["1`r`n","1","0","false",""] {
 		nm_RefreshBeesmas()
+		pending.Call({readyState:2})
+		Check(A_IsCritical = beforeRefresh, "partial reply must not block Stop")
 		pending.Call({readyState:4, status:200, responseText:v})
+		Check(A_IsCritical = beforeRefresh, "completed reply must not block Stop")
 		Check(beesmasActive = (Trim(v, "`r`n") = "1"), "response " v)
 		Check(sprinklerImages.Length = 1 + beesmasActive, "sprinkler count")
 	}
@@ -55,12 +59,20 @@ try {
 	Check(localFlag >= 0, "bundled flag")
 	nm_RefreshBeesmas()
 	pending.Call({readyState:4, status:503})
+	Check(A_IsCritical = beforeRefresh, "HTTP error must not block Stop")
 	Check(beesmasActive = localFlag, "HTTP fallback")
 	nm_RefreshBeesmas()
 	nm_BeesmasFallback()
+	Check(A_IsCritical = beforeRefresh, "timeout must not block Stop")
 	pending.Call({readyState:4, status:200, responseText:String(1-localFlag)})
 	Check(beesmasActive = localFlag, "timeout and late response")
 	MainGui["BeesmasModeButton"].Enabled := false
+	Critical 7
+	nm_SetBeesmasMode(-1)
+	nm_BeesmasFallback()
+	old.Call({readyState:4})
+	Check(A_IsCritical = 7, "preserve caller critical interval")
+	Critical "Off"
 	nm_EnableBeesmas(true)
 	Check(!MainGui["StockingsCheck"].Enabled && MainGui["StockingsCheck"].Value, "locked GUI")
 	FileAppend("Beesmas checks passed`n", "*")

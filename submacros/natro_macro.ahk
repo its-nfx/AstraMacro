@@ -4281,8 +4281,10 @@ nm_TabSettingsLock(){
 	MainGui["CMRight"].Enabled := 0
 	MainGui["ConvertMins"].Enabled := 0
 	MainGui["DisableToolUse"].Enabled := 0
-	MainGui["AnnounceGuidingStar"].Enabled := 0
-	MainGui["HideErrors"].Enabled := 0
+	if (BuffDetectReset = 1) {
+		MainGui["AnnounceGuidingStar"].Enabled := 0
+		MainGui["HideErrors"].Enabled := 0
+	}
 	MainGui["NewWalk"].Enabled := 0
 	MainGui["HiveSlot"].Enabled := 0
 	MainGui["HiveBees"].Enabled := 0
@@ -4325,8 +4327,10 @@ nm_TabSettingsUnLock(){
 	if (ConvertBalloon="every")
 		MainGui["ConvertMins"].Enabled := 1
 	MainGui["DisableToolUse"].Enabled := 1
-	MainGui["AnnounceGuidingStar"].Enabled := 1
-	MainGui["HideErrors"].Enabled := 1
+	if (BuffDetectReset = 1) {
+		MainGui["AnnounceGuidingStar"].Enabled := 1
+		MainGui["HideErrors"].Enabled := 1
+	}
 	MainGui["NewWalk"].Enabled := 1
 	MainGui["HiveSlot"].Enabled := 1
 	MainGui["HiveBees"].Enabled := 1
@@ -22495,7 +22499,10 @@ start(*){
 	if (discordCheck && (((discordMode = 0) && RegExMatch(webhook, "i)^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/webhooks\/([\d]+)\/([a-z0-9_-]+)$"))
 		|| ((discordMode = 1) && (ReportChannelCheck = 1) && (ReportChannelID || MainChannelID))))
 		run '"' exe_path64 '" /script "' A_WorkingDir '\submacros\StatMonitor.ahk" "' VersionID '"'
-	;start main loop
+	; The indefinite loop must accept Stop and timer events even after a critical callback.
+	nm_Trace("before main loop critical=" A_IsCritical)
+	Critical "Off"
+	Sleep -1
 	nm_setStatus("Begin", "Main Loop")
 	nm_Start()
 }
