@@ -62,7 +62,6 @@ public partial class MainWindow : Window
         LogsPanel.IsVisible = logs;
         SessionTab.Classes.Set("active", !logs);
         LogsTab.Classes.Set("active", logs);
-        Heading.Text = logs ? "Logs" : "Session";
         if (logs) Scroll.ScrollToEnd();
     }
 
@@ -70,6 +69,7 @@ public partial class MainWindow : Window
     {
         lines.Enqueue($"{DateTime.Now:HH:mm:ss}   {message}");
         if (lines.Count > 150) lines.Dequeue();
+        Recent.Text = string.Join(Environment.NewLine, lines.TakeLast(4));
         History.Text = string.Join(Environment.NewLine, lines);
         Scroll.ScrollToEnd();
     }
