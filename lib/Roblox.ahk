@@ -37,6 +37,29 @@ GetRobloxHWND()
 		return 0
 }
 
+; Check both fonts on the same frame. A valid offset can be zero.
+FindPollenOffset(frame, &offset) {
+	local key, pos, xy, x, y, point, rgb
+	static gaps := [[2,2], [11,6], [29,4], [38,7]]
+	for key in ["toppollen_current", "toppollen"] {
+		if (Gdip_ImageSearch(frame, bitmaps[key], &pos, , , , , 20) != 1)
+			continue
+		xy := StrSplit(pos, ",")
+		x := Integer(xy[1]), y := Integer(xy[2])
+		if (Gdip_ImageSearch(frame, bitmaps["toppollenfill"], , x, y, x + 41, y + 10, 20) != 0)
+			continue
+		; Both fonts have light gaps here. Dark scenery can match either mask.
+		for point in gaps {
+			rgb := Gdip_GetPixel(frame, x + point[1], y + point[2])
+			if (Min(rgb & 255, (rgb >> 8) & 255, (rgb >> 16) & 255) < 150)
+				continue 2
+		}
+		offset := y - 14
+		return true
+	}
+	return false
+}
+
 ; Finds the y-offset of GUI elements in the current Roblox window
 ; Image is specific to BSS but can be altered for use in other games
 ; Optionally takes a known window handle to skip GetRobloxHWND call
@@ -47,6 +70,9 @@ GetYOffset(hwnd?, &fail?)
     if !IsSet(hwnd)
         hwnd := GetRobloxHWND()
 
+	fail := 1
+	if !hwnd
+		return 0
 	if (hwnd = hRoblox)
 	{
 		fail := 0
@@ -55,17 +81,17 @@ GetYOffset(hwnd?, &fail?)
 	else if WinExist("ahk_id " hwnd)
 	{
 		try WinActivate "Roblox"
-		GetRobloxClientPos(hwnd)
+		if !GetRobloxClientPos(hwnd)
+			return 0
 		pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2 "|" windowY "|60|100")
 
 		Loop 20 ; for red vignette effect
 		{ 
-			if ((Gdip_ImageSearch(pBMScreen, bitmaps["toppollen"], &pos, , , , , 20) = 1)
-				&& (Gdip_ImageSearch(pBMScreen, bitmaps["toppollenfill"], , x := SubStr(pos, 1, (comma := InStr(pos, ",")) - 1), y := SubStr(pos, comma + 1), x + 41, y + 10, 20) = 0))
+			if FindPollenOffset(pBMScreen, &detected)
 			{
 				Gdip_DisposeImage(pBMScreen)
 				hRoblox := hwnd, fail := 0
-				return offset := y - 14
+				return offset := detected
 			}
 			else
 			{

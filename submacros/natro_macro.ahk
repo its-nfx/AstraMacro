@@ -22202,7 +22202,7 @@ Background(){
  */
 start(*){
 	global
-	UnlockStartButton() => (MainGui["StartButton"].Enabled := 1, Hotkey(StartHotkey, "On"), nm_LockTabs(0), nm_setStatus("Error", "Incorrect Roblox Configuration"))
+	UnlockStartButton(reason := "Incorrect Roblox Configuration") => (MainGui["StartButton"].Enabled := 1, Hotkey(StartHotkey, "On"), nm_LockTabs(0), nm_setStatus("Error", reason))
 
 	SetKeyDelay 100+KeyDelay
 	nm_LockTabs()
@@ -22211,9 +22211,6 @@ start(*){
 	nm_setStatus("Begin", "Macro")
 
 	;//todo: make startup errors an array
-	
-	for i in StrSplit(priorityListNumeric)
-		priorityList.push(defaultPriorityList[i])
 	
 	if !ForceStart {
 		robloxtype := nm_DetectRobloxType()
@@ -22354,23 +22351,15 @@ start(*){
 				nm_setStatus("Error","`nRoblox is run as admin, but the macro is not. The macro cannot work in this state.")
 		}
 		try PostMessage 0x101, 0x7, 0xC0000000, , "ahk_id " hRoblox
-		if (offsetfail = 1)
-			if !RemoteStart 
-				MsgBox "
-				(
-				Unable to detect in-game GUI offset!
-				This means the macro will NOT work correctly!
-
-				There are a few reasons why this can happen, including:
-				- Incorrect graphics settings
-				- Your 'Experience Language' is not set to English
-				- Something is covering the top of your Roblox window
-
-				For help, visit https://github.com/its-nfx/AstraMacro/issues
-				)", "WARNING!!", 0x1030 " T60"
-			else 
-				nm_setStatus("Error","`nUnable to detect in-game GUI offset! Please check that all of your settings are correct.")
 	}
+	if offsetfail {
+		if !RemoteStart && !ForceStart
+			MsgBox "Astra Macro could not find the Pollen bar.`n`nWait for the game to load, make sure the bar is visible in English, then try again.`n`nFor help, visit https://github.com/its-nfx/AstraMacro/issues", "Start cancelled", 0x1030 " T60"
+		RemoteStart := ForceStart := 0
+		return UnlockStartButton("Pollen bar not detected. Start cancelled.")
+	}
+	for i in StrSplit(priorityListNumeric)
+		priorityList.push(defaultPriorityList[i])
 	nm_OpenMenu()
 	MouseMove windowX+350, windowY+offsetY+100
 	DetectHiddenWindows 1
