@@ -2175,6 +2175,7 @@ hBitmapsSBT := Map(), hBitmapsSBT.CaseSense := 0
 #Include "stickerprinter\bitmaps.ahk"
 #Include "memorymatch\bitmaps.ahk"
 #include "reset\bitmaps.ahk"
+#include "reset\hive_prompt.ahk"
 #include "night\bitmaps.ahk"
 
 (hBitmapsSB := Map()).CaseSense := 0
@@ -11087,9 +11088,10 @@ nm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 		GetRobloxClientPos()
 		pBMScreen := Gdip_BitmapFromScreen(windowX + windowWidth // 2 - 150 "|" windowY + GetYOffset() + 40 "|350|60")
 		matches := Gdip_ImageSearch(pBMScreen, bitmaps["colhey"],,,,,,5)
+		currentPrompt := (matches != 1) && HasHiveCollectPrompt(pBMScreen)
 		Gdip_DisposeImage(pBMScreen)
-		nm_Trace("hive prompt colhey=" matches)
-		return matches = 1
+		nm_Trace("hive prompt colhey=" matches " fallback=" currentPrompt)
+		return (matches = 1) || currentPrompt
 	}
 }
 nm_HealthBar() { 
@@ -11106,7 +11108,9 @@ nm_HealthBar() {
 }
 nm_ConfirmAtHive(){
 	pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-200 "|" windowY+offsetY "|400|125")
-	if ((Gdip_ImageSearch(pBMScreen, bitmaps["makehoney"], , , , , , 2, , 2) = 1) || (Gdip_ImageSearch(pBMScreen, bitmaps["collectpollen"], , , , , , 2, , 2) = 1)){
+	if ((Gdip_ImageSearch(pBMScreen, bitmaps["makehoney"], , , , , , 2, , 2) = 1)
+		|| (Gdip_ImageSearch(pBMScreen, bitmaps["collectpollen"], , , , , , 2, , 2) = 1)
+		|| HasHiveCollectPrompt(pBMScreen)){
 		Gdip_DisposeImage(pBMScreen)
 		return 1
 	}

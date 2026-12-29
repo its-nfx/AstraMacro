@@ -29,6 +29,8 @@ Expand-Archive -LiteralPath "$testRoot/source.zip" -DestinationPath "$testRoot/a
 
 ## Выбери тест под задачу
 
+Для AST-100.3 запусти `submacros\AutoHotkey32.exe /ErrorStdOut tests\HivePrompt.ahk` и повтори с AutoHotkey64.exe. Тест проверяет два оттенка синей панели, пустой фон и отсутствие совпадений у белого текста на тёмном фоне. Игровой маршрут проверяется отдельно.
+
 Для AST-100.2 из корня запусти `submacros\AutoHotkey32.exe /ErrorStdOut tests\Pollen.ahk` и повтори с AutoHotkey64.exe. Ожидается код 0. Тест использует кадры в памяти, проверяет приоритет масок, старый шрифт, нулевое смещение, отсутствие окна и ложные совпадения. Игра не нужна.
 
 | Изменение | Действия | Ожидаемый результат |
