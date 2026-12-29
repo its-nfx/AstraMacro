@@ -3,12 +3,13 @@
         Title="Astra · Connection test" Width="720" Height="430" MinWidth="630" MinHeight="378"
         WindowStartupLocation="CenterScreen" Background="#02050C" Foreground="#F3F7FF"
         ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="36"
-        FontFamily="Segoe UI" FontSize="13">
+        FontFamily="avares://Astra.Desktop/Assets/Geist#Geist" FontSize="13">
   <Window.Styles>
     <Style Selector="Button">
       <Setter Property="CornerRadius" Value="5"/>
       <Setter Property="Height" Value="31"/>
-      <Setter Property="Padding" Value="14,3"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Background" Value="#101C2F"/>
       <Setter Property="BorderBrush" Value="#263850"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -95,11 +96,23 @@
         </Border>
         <Border Grid.Row="2" Background="#DD080E1A" BorderBrush="#20304B" BorderThickness="0,1,0,0" Padding="12,0">
           <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
-            <Ellipse Name="Dot" Width="8" Height="8" Fill="#92A5BD"/>
+            <Ellipse Name="Dot" VerticalAlignment="Center" Width="8" Height="8" Fill="#92A5BD"/>
             <TextBlock Grid.Column="1" Name="Status" Margin="8,0,14,0" VerticalAlignment="Center" Text="Idle"/>
-            <TextBlock Grid.Column="2" Name="Elapsed" Classes="muted" FontFamily="Consolas" VerticalAlignment="Center" Text="00:00"/>
-            <Button Name="Start" Grid.Column="4" Background="#216BD9" BorderBrush="#418DFF" Content="▶   Start    F1" HotKey="F1"/>
-            <Button Name="Stop" Grid.Column="5" Margin="7,0,0,0" IsEnabled="False" Content="■   Stop    F3"/>
+            <TextBlock Grid.Column="2" Name="Elapsed" Foreground="#A1B3CF" VerticalAlignment="Center" Text="00:00"/>
+            <Button Name="Start" AutomationProperties.Name="Start" HorizontalContentAlignment="Center" Grid.Column="4" Background="#216BD9" BorderBrush="#418DFF" HotKey="F1">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <PathIcon Width="10" Height="10" VerticalAlignment="Center" Data="M0,0 L10,5 L0,10 Z"/>
+                <TextBlock Text="Start" VerticalAlignment="Center"/>
+                <TextBlock Text="F1" VerticalAlignment="Center" Opacity="0.85"/>
+              </StackPanel>
+            </Button>
+            <Button Name="Stop" AutomationProperties.Name="Stop" HorizontalContentAlignment="Center" Grid.Column="5" Margin="7,0,0,0" IsEnabled="False">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <PathIcon Width="10" Height="10" VerticalAlignment="Center" Data="M0,0 H10 V10 H0 Z"/>
+                <TextBlock Text="Stop" VerticalAlignment="Center"/>
+                <TextBlock Text="F3" VerticalAlignment="Center" Opacity="0.85"/>
+              </StackPanel>
+            </Button>
           </Grid>
         </Border>
       </Grid>

@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <AvaloniaResource Include="Assets/Geist/*.ttf" />
+    <None Update="Assets/Geist/*.txt" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../Astra.Core/Astra.Core.csproj" />
     <None Include="../../submacros/AutoHotkey32.exe;../../tests/Probe.ahk" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.12" />
