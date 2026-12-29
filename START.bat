@@ -9,7 +9,7 @@ if exist "submacros\natro_macro.ahk" (
 	if exist "submacros\AutoHotkey32.exe" (
 		if not [%~3]==[] (
 			set /a "delay=%~3" 2>nul
-			echo Starting Natro Macro in !delay! seconds.
+			echo Starting Astra Macro in !delay! seconds.
 			<nul set /p =Press any key to skip . . . 
 			timeout /t !delay! >nul
 		)
@@ -29,12 +29,10 @@ set reset=%\e%[0m
 
 if "%exe_missing%" == "1" (
 	echo %red%Could not find submacros\AutoHotkey32.exe^^!%reset%
-	echo %red%This is most likely due to a third-party antivirus deleting the file:%reset%
-	echo %red% 1. Disable any third-party antivirus software ^(or add the Natro Macro folder as an exception^)%reset%
+	echo %red% 1. Check that the Astra Macro archive contains both AutoHotkey executables.%reset%
 	echo %red% 2. Re-extract the macro and check that AutoHotkey32.exe exists in 'submacros' folder%reset%
 	echo %red% 3. Run START.bat%reset%
 	echo:
-	echo %red%Note: Both Natro Macro and AutoHotkey are safe and work fine with Microsoft Defender^^!%reset%
 	echo %red%For help, visit https://github.com/its-nfx/AstraMacro/issues%reset%
 	echo:
 	<nul set /p "=%red%Press any key to exit . . . %reset%"
@@ -66,7 +64,7 @@ if not [!grandparent!] == [] (
 					echo %yellow%Deleted successfully^^!%reset%
 					echo:
 					
-					echo %green%Unzip complete^^! Starting Natro Macro in 10 seconds.%reset%
+					echo %green%Unzip complete^^! Starting Astra Macro in 10 seconds.%reset%
 					<nul set /p =%green%Press any key to skip . . . %reset%
 					timeout /t 10 >nul
 					start "" "%USERPROFILE%\%%~a\!folder!\submacros\AutoHotkey32.exe" "%USERPROFILE%\%%~a\!folder!\submacros\natro_macro.ahk"
@@ -77,7 +75,7 @@ if not [!grandparent!] == [] (
 	) else (echo %red%Error: Could not determine name of unextracted .zip^^!%reset%)
 ) else (echo %red%Error: Could not find Temp folder of unextracted .zip^^! ^(.bat has no grandparent^)%reset%)
 
-echo %red%Unable to automatically extract Natro Macro^^!%reset%
+echo %red%Unable to automatically extract Astra Macro^^!%reset%
 echo %red% - If you have already extracted, you are missing important files, please re-extract.%reset%
 echo %red% - If you have not extracted, you may have to manually extract the zipped folder.%reset%
 echo %red%For help, visit https://github.com/its-nfx/AstraMacro/issues%reset%

@@ -113,7 +113,8 @@ OnMessage(0x5560, nm_copyDebugLog)
 OnMessage(0x0020, nm_WM_SETCURSOR)
 
 ; set version identifier
-VersionID := "1.1.2"
+VersionID := "0.1.0-dev"
+NatroBaseVersion := "1.1.2"
 
 ; Astra AST-001: keep the upstream updater dormant until Astra releases are supported.
 nm_UpdatesEnabled() => false
@@ -2557,10 +2558,10 @@ nm_MajorUpdateHelp(*)
 ; CREATE GUI
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 OnExit(GetOut)
-MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Natro Macro (Loading 0%)")
+MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", "Astra Macro (Loading 0%)")
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
 MainGui.Show("x" GuiX " y" GuiY " w490 h275")
-SetLoadingProgress(percent) => MainGui.Title := "Natro Macro (Loading " Round(percent) "%)"
+SetLoadingProgress(percent) => MainGui.Title := "Astra Macro (Loading " Round(percent) "%)"
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 MainGui.SetFont("w700")
@@ -2774,7 +2775,7 @@ MainGui.Add("Text", "x261 y28 w225 +wrap +backgroundtrans cWhite", "License")
 MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 MainGui.Add("Text", "x18 y43 w225 +wrap +backgroundtrans cWhite", "Special Thanks to the developers and testers!`nClick the names to view their Discord profiles!")
 MainGui.Add("Text", "x261 y48 w225 h155 +Wrap +BackgroundTrans cWhite",
-    "Original Natro Macro © Natro Team.`nModified by the Astra Macro project`non 2026-12-28.`n`n"
+    "Original Natro Macro © Natro Team.`nModified by the Astra Macro project`non 2026-12-29.`n`n"
     . "You may redistribute and modify this software under the GNU GPL version 3 or later.`n`n"
     . "Provided without warranty.`nSee LICENSE.md in the project folder.")
 nm_DrawDevelopmentCredits()
@@ -3538,7 +3539,7 @@ SetLoadingProgress(100)
 nm_LockTabs(0)
 nm_setStatus("Startup", "UI")
 TabCtrl.Focus()
-MainGui.Title := "Natro Macro"
+MainGui.Title := "Astra Macro v" VersionID
 MainGui["StartButton"].Enabled := 1
 MainGui["PauseButton"].Enabled := 1
 MainGui["StopButton"].Enabled := 1
@@ -8005,7 +8006,7 @@ nm_DetectedApplicationHelp(*){ ; detected application information
 	If you have multiple Roblox versions installed (including bootstrappers such as Bloxstrap), these are added to the 'roblox' link type.
 
 	IMPORTANT:
-	Natro Macro currently does not support UWP Roblox due to a recent update!
+	Astra Macro currently does not support UWP Roblox due to a recent update!
 	)", "Detected Application", 0x40000
 }
 nm_FPSUnlockerHelp(*) {
@@ -10188,7 +10189,7 @@ nm_copyDebugLog(param:="", *) {
 	debugReport :=
 	(
 	'``````md
-	<NM Debug>'
+	<Astra Macro Debug>'
 	header("PC Info", "`n")
 	PcInfo()
 
@@ -10260,7 +10261,8 @@ nm_copyDebugLog(param:="", *) {
 		return 
 		(
 			point("AHK Version", A_AhkVersion (A_AhkPath = A_WorkingDir '\submacros\AutoHotkey32.exe' ? ' (built-in)' : ' (installed)'))
-			point("Natro Version", VersionID ((VerCompare(VersionID, LatestVer) < 0) ? ' (outdated)' : ''))	
+			point("Astra Macro Version", VersionID)
+			point("Natro Base Version", NatroBaseVersion)
 			point("Installation Path", path(StrReplace(A_WorkingDir, EnvGet("USERPROFILE"), '%USERPROFILE%')))
 		)
 	}
@@ -10288,10 +10290,9 @@ nm_copyDebugLog(param:="", *) {
 			checkProblem((robloxtype = RobloxTypes.Bootstrapper), 'Using custom bootstrapper (e.g. Bloxstrap), check config')
 			checkProblem((A_ScreenHeight <= 600) || (A_ScreenWidth <= 1300), 'Low screen resolution')
 			checkProblem((offsetfail ?? 0), 'Recent y-offset fail')
-			checkProblem((VerCompare(VersionID, LatestVer) < 0), 'Outdated Natro Macro version')
-			checkProblem((InStr(EnvGet("SESSIONNAME"), "RDP") && remoteDesktopMinimize != 2), 'Minimizing remote desktop connection will cause Natro Macro to break')
+			checkProblem((InStr(EnvGet("SESSIONNAME"), "RDP") && remoteDesktopMinimize != 2), 'Minimizing remote desktop connection will cause Astra Macro to break')
 			checkProblem(((DllCall("GetSystemMetrics", "int", 94)) & 0x40 && DllCall("GetSystemMetrics", "int", 95) >= 2), 'Touchscreen is enabled')
-			checkProblem((robloxtype = RobloxTypes.UWP), 'Using UWP Roblox, it is currently unsupported for this Natro Macro version')
+			checkProblem((robloxtype = RobloxTypes.UWP), 'Using UWP Roblox, it is currently unsupported for this Astra Macro version')
 			checkProblem((HideErrors = 0), 'Error hiding is disabled')
 
 			(problems = 0 ? '`n<None>' : '`n`n> Total: ' problems)
@@ -22221,7 +22222,7 @@ start(*){
 			return UnlockStartButton()
 		} else {
 			if robloxtype = RobloxTypes.UWP {
-				MsgBox "UWP Roblox installation is detected, Natro Macro currently does not support it.`nPlease install Roblox from https://www.roblox.com/download", "UWP Roblox Detected", 0x40010 " T60"
+				MsgBox "UWP Roblox installation is detected, Astra Macro currently does not support it.`nPlease install Roblox from https://www.roblox.com/download", "UWP Roblox Detected", 0x40010 " T60"
 				return UnlockStartButton()
 			}
 			if robloxtype = RobloxTypes.NotFound {
@@ -22345,7 +22346,7 @@ start(*){
 				(
 				Your Roblox window is run as admin, but the macro is not!
 				This means the macro will be unable to send any inputs to Roblox.
-				You must either reinstall Roblox without administrative rights, or run Natro Macro as admin!
+				You must either reinstall Roblox without administrative rights, or run Astra Macro as admin!
 
 				NOTE: It is recommended to stop the macro now, as this issue also causes hotkeys to not work while Roblox is active."
 				)", "WARNING!!", 0x1030 " T60"

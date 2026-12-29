@@ -165,7 +165,7 @@ message := "Hourly Reports will start sending in **" DurationFromSeconds(60*(59-
 	. (ocr_enabled ? "OCR Status: **Enabled (" ocr_language ")**\nCurrent Honey: **" (start_honey ? FormatNumber(start_honey) : "N/A") "**"
 		: "OCR Status: **Disabled**\n**Honey Graphs will be empty.**")
 
-message .= (IsSet(natro_version) ? "\n\nMacro: **Natro v" natro_version "**\n"
+message .= (IsSet(natro_version) ? "\n\nMacro: **Astra v" natro_version "**\n"
 	. "Gather Fields: **" FieldName1 ", " FieldName2 ", " FieldName3 "**\n"
 	. "Consumables: **" ((StrLen(consumables) = 0) ? "None" : consumables) "**\n"
 	. "Planters: **" ((PlanterMode = 2) ? ("ON (" MaxAllowedPlanters " Planters)") : (PlanterMode = 1) ? ("ON (MANUAL)") : "OFF") "**\n"
@@ -1415,10 +1415,10 @@ SendHourlyReport()
 		y := stat_regions["info"][2]+380
 		x := stat_regions["info"][1]+stat_regions["info"][3]//2-50
 
-		pos := Gdip_TextToGraphics(G, "Natro v" natro_version, "s56 Left Bold c00ffffff x" x " y" y, "Segoe UI")
+		pos := Gdip_TextToGraphics(G, "Astra v" natro_version, "s56 Left Bold c00ffffff x" x " y" y, "Segoe UI")
 		x -= SubStr(pos, InStr(pos, "|", , , 2)+1, InStr(pos, "|", , , 3)-InStr(pos, "|", , , 2)-1)/2
 		Gdip_DrawImage(G, bitmaps["pBMNatroLogo"], x+10, y, 80, 80)
-		Gdip_TextToGraphics(G, "Natro v" natro_version, "s56 Left Bold cffb47bd1 x" x+100 " y" y, "Segoe UI")
+		Gdip_TextToGraphics(G, "Astra v" natro_version, "s56 Left Bold cffb47bd1 x" x+100 " y" y, "Segoe UI")
 	}
 
 	Gdip_DeleteGraphics(G)
