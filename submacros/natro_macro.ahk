@@ -31,6 +31,7 @@ You should have received a copy of the license along with Natro Macro. If not, p
 #Include "nowUnix.ahk"
 #Include "Beesmas.ahk"
 #Include "MacroTrace.ahk"
+#Include "SafeImageSearch.ahk"
 #Include "ErrorHandling.ahk"
 #Include "HashFile.ahk"
 
@@ -2088,6 +2089,7 @@ fieldnamelist := ["Bamboo","Blue Flower","Cactus","Clover","Coconut","Dandelion"
 hotbarwhilelist := ["Never","Always","At Hive","Gathering","Attacking","Microconverter","Whirligig","Enzymes","GatherStart","Snowflake"]
 sprinklerImages := ["saturator"]
 ReconnectDelay:=0
+MondoSearchRetryAt := 0
 GatherStartTime := ConvertStartTime := 0
 QuestAnt := 0
 QuestBlueBoost := 0
@@ -10431,7 +10433,7 @@ nm_Start(){
 #Include "nm_InventorySearch.ahk"
 ;interrupts
 nm_MondoInterrupt() => (utc_min := FormatTime(A_NowUTC, "m"), now := nowUnix(),
-	((MondoBuffCheck = 1) && ((utc_min<14 && (now-LastMondoBuff)>960 && MondoAction="Kill")
+	((MondoBuffCheck = 1) && now >= MondoSearchRetryAt && ((utc_min<14 && (now-LastMondoBuff)>960 && MondoAction="Kill")
 		|| (!nm_GatherBoostInterrupt()
 			&& ((utc_min<14 && (now-LastMondoBuff)>960 && MondoAction="Buff")
 			|| (utc_min<12 && (now-LastGuid)<60 && PMondoGuid && MondoAction="Guid")
@@ -10868,22 +10870,8 @@ nm_imgSearch(fileName,v,aim := "full", trans:="none"){
 	yi:=(aim="low") ? windowHeight//2 : (aim="actionbar") ? (windowHeight//4)*3 : (aim="center") ? windowHeight//4 : (aim="lowright") ? windowHeight//2 : (aim="quest") ? 150 : 0
 	ww:=(aim="actionbar") ? xi*3 : (aim="highleft") ? windowWidth//2 : (aim="left") ? windowWidth//2 : (aim="center") ? xi*3 : (aim="quest" || aim="questbrown") ? 310 : windowWidth
 	wh:=(aim="high") ? windowHeight//2 : (aim="highright") ? windowHeight//2 : (aim="highleft") ? windowHeight//2 : (aim="buff") ? 150 : (aim="abovebuff") ? 30 : (aim="center") ? yi*3 : (aim="quest") ? Max(560, windowHeight-100) : (aim="questbrown") ? windowHeight//2 : windowHeight
-	if DirExist(A_WorkingDir "\nm_image_assets")
-	{
-		try result := ImageSearch(&FoundX, &FoundY, windowX + xi, windowY + yi, windowX + ww, windowY + wh, "*" v ((trans != "none") ? (" *Trans" trans) : "") " " A_WorkingDir "\nm_image_assets\" fileName)
-		catch {
-			nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-			Sleep 5000
-			ProcessClose DllCall("GetCurrentProcessId")
-		}
-		if (result = 1)
-			return [0,FoundX-windowX,FoundY-windowY]
-		else
-			return [1, 0, 0]
-	} else {
-		MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-		return [3, 0, 0]
-	}
+	options := "*" v ((trans != "none") ? (" *Trans" trans) : "")
+	return nm_SearchAsset(fileName, options, windowX+xi, windowY+yi, windowX+ww, windowY+wh, windowX, windowY)
 }
 PostSubmacroMessage(submacro, args*){
 	DetectHiddenWindows 1
@@ -15959,6 +15947,12 @@ nm_Mondo(){
 		return
 	if nm_MondoInterrupt(){
 		mondobuff := nm_imgSearch("mondobuff.png",50,"buff")
+		if (mondobuff[1] = 3) {
+			; Do not let a broken search keep interrupting conversion this Mondo window.
+			global MondoSearchRetryAt
+			MondoSearchRetryAt := nowUnix() + 900
+			return
+		}
 		If (mondobuff[1] = 0) {
 			LastMondoBuff:=nowUnix()
 			IniWrite LastMondoBuff, "settings\nm_config.ini", "Collect", "LastMondoBuff"
@@ -17488,14 +17482,20 @@ DisconnectCheck(testCheck := 0)
 	; return if not disconnected or crashed
 	ActivateRoblox()
 	GetRobloxClientPos()
-	if ((windowWidth > 0) && !WinExist("Roblox Crash")) {
+	if (windowWidth <= 0)
+		reconnectReason := "no_window"
+	else if WinExist("Roblox Crash")
+		reconnectReason := "crash_window"
+	else {
 		pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2 "|" windowY+windowHeight//2 "|200|80")
 		if (Gdip_ImageSearch(pBMScreen, bitmaps["disconnected"], , , , , , 2) != 1) {
 			Gdip_DisposeImage(pBMScreen)
 			return 0
 		}
 		Gdip_DisposeImage(pBMScreen)
+		reconnectReason := "disconnect_prompt"
 	}
+	nm_Trace("reconnect reason=" reconnectReason " delay=" ReconnectDelay)
 
 	; end any residual movement and set reconnect start time
 	Click "Up"
@@ -18663,19 +18663,9 @@ nm_HoneyQuest(){
 		yi := windowY+Qfound[3]
 		ww := windowX+306
 		wh := windowY+windowHeight
-		fileName:="questbargap.png"
-		if DirExist(A_WorkingDir "\nm_image_assets")
-		{
-			try result := ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*5 " A_WorkingDir "\nm_image_assets\" fileName)
-			catch {
-				nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-				Sleep 5000
-				ProcessClose DllCall("GetCurrentProcessId")
-			}
-		} else {
-			MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-		}
-		HoneyStart:=(result = 1) ? [0, FoundX-windowX, FoundY-windowY] : [1, 0, 0]
+		HoneyStart := nm_SearchAsset("questbargap.png", "*5", xi, yi, ww, wh, windowX, windowY)
+		if (HoneyStart[1] != 0)
+			return
 		;Update Honey quest progress in GUI
 		honeyProgress:=""
 		;also set next steps
@@ -18793,19 +18783,9 @@ nm_PolarQuestProg(){
 		yi := windowY+Qfound[3]
 		ww := windowX+306
 		wh := windowY+windowHeight
-		fileName:="questbargap.png"
-		if DirExist(A_WorkingDir "\nm_image_assets")
-		{
-			try result := ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*5 " A_WorkingDir "\nm_image_assets\" fileName)
-			catch {
-				nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-				Sleep 5000
-				ProcessClose DllCall("GetCurrentProcessId")
-			}
-		} else {
-			MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-		}
-		PolarStart:=(result = 1) ? [0, FoundX-windowX, FoundY-windowY] : [1, 0, 0]
+		PolarStart := nm_SearchAsset("questbargap.png", "*5", xi, yi, ww, wh, windowX, windowY)
+		if (PolarStart[1] != 0)
+			return
 		;determine Quest name
 		xi := windowX
 		yi := windowY+PolarStart[3]-30
@@ -19014,19 +18994,9 @@ nm_RileyQuestProg(){
 		yi := windowY+Qfound[3]
 		ww := windowX+306
 		wh := windowY+windowHeight
-		fileName:="questbargap.png"
-		if DirExist(A_WorkingDir "\nm_image_assets")
-		{
-			try result := ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*5 " A_WorkingDir "\nm_image_assets\" fileName)
-			catch {
-				nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-				Sleep 5000
-				ProcessClose DllCall("GetCurrentProcessId")
-			}
-		} else {
-			MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-		}
-		RileyStart:=(result = 1) ? [0, FoundX-windowX, FoundY-windowY] : [1, 0, 0]
+		RileyStart := nm_SearchAsset("questbargap.png", "*5", xi, yi, ww, wh, windowX, windowY)
+		if (RileyStart[1] != 0)
+			return
 		;determine Quest name
 		xi := windowX
 		yi := windowY+RileyStart[3]-30
@@ -19290,19 +19260,9 @@ nm_BuckoQuestProg(){
 		yi := windowY+Qfound[3]
 		ww := windowX+306
 		wh := windowY+windowHeight
-		fileName:="questbargap.png"
-		if DirExist(A_WorkingDir "\nm_image_assets")
-		{
-			try result := ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*5 " A_WorkingDir "\nm_image_assets\" fileName)
-			catch {
-				nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-				Sleep 5000
-				ProcessClose DllCall("GetCurrentProcessId")
-			}
-		} else {
-			MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-		}
-		BuckoStart:=(result = 1) ? [0, FoundX-windowX, FoundY-windowY] : [1, 0, 0]
+		BuckoStart := nm_SearchAsset("questbargap.png", "*5", xi, yi, ww, wh, windowX, windowY)
+		if (BuckoStart[1] != 0)
+			return
 		;determine Quest name
 		xi := windowX
 		yi := windowY+BuckoStart[3]-30
@@ -19590,19 +19550,9 @@ nm_BlackQuestProg(){
 		yi := windowY+Qfound[3]
 		ww := windowX+306
 		wh := windowY+windowHeight
-		fileName:="questbargap.png"
-		if DirExist(A_WorkingDir "\nm_image_assets")
-		{
-			try result := ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*5 " A_WorkingDir "\nm_image_assets\" fileName)
-			catch {
-				nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-				Sleep 5000
-				ProcessClose DllCall("GetCurrentProcessId")
-			}
-		} else {
-			MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-		}
-		BlackStart:=(result = 1) ? [0, FoundX-windowX, FoundY-windowY] : [1, 0, 0]
+		BlackStart := nm_SearchAsset("questbargap.png", "*5", xi, yi, ww, wh, windowX, windowY)
+		if (BlackStart[1] != 0)
+			return
 		;determine Quest name
 		xi := windowX
 		yi := windowY+BlackStart[3]-30
@@ -19824,19 +19774,9 @@ nm_BrownQuestProg(){
 			yi := windowY+Qfound[3]
 			ww := windowX+306
 			wh := windowY+windowHeight
-			fileName:="questbargap.png"
-			if DirExist(A_WorkingDir "\nm_image_assets\")
-			{
-				try result := ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*5 " A_WorkingDir "\nm_image_assets\" fileName)
-				catch {
-					nm_setStatus("Error", "Image file " filename " was not found in:`n" A_WorkingDir "\nm_image_assets\" fileName)
-					Sleep 5000
-					ProcessClose DllCall("GetCurrentProcessId")
-				}
-			} else {
-				MsgBox "Folder location cannot be found:`n" A_WorkingDir "\nm_image_assets\"
-			}
-			BrownStart:=(result = 1) ? [0, FoundX-windowX, FoundY-windowY] : [1, 0, 0]
+			BrownStart := nm_SearchAsset("questbargap.png", "*5", xi, yi, ww, wh, windowX, windowY)
+			if (BrownStart[1] != 0)
+				return
 			;determine Quest objecives
 			static objectiveList := Map("dandelion","Dand", "sunflower","Sunf", "mushroom","Mush", "blueflower","Bluf", "clover","Clove"
 				, "strawberry","Straw", "spider","Spide", "bamboo","Bamb", "pineapple","Pinap", "stump","Stump"
