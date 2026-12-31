@@ -17,6 +17,7 @@ You should have received a copy of the license along with Natro Macro. If not, p
 #Include "%A_ScriptDir%\..\lib"
 #Include "Gdip_All.ahk"
 #Include "Gdip_ImageSearch.ahk"
+#Include "StatStacks.ahk"
 #Include "Roblox.ahk"
 #Include "DurationFromSeconds.ahk"
 #Include "nowUnix.ahk"
@@ -620,6 +621,8 @@ DetectBuffs()
 
 		buff_values[v][i] := num ? Min(num, (v = "inspire" ? 50 : 100)) : 1
 	}
+
+	ReadStatStacks(pBMArea, windowWidth, buff_values, i)
 
 	; scaled
 	for v in ["bloat","comforting","motivating","satisfying","refreshing","invigorating"]
