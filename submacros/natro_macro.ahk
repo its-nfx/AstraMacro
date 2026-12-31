@@ -32,6 +32,7 @@ You should have received a copy of the license along with Natro Macro. If not, p
 #Include "Beesmas.ahk"
 #Include "MacroTrace.ahk"
 #Include "SafeImageSearch.ahk"
+#Include "InventoryOCR.ahk"
 #Include "ErrorHandling.ahk"
 #Include "HashFile.ahk"
 
@@ -11340,14 +11341,23 @@ nm_FindItem(chosenItem, *) {
 		return 0
 	}
 	MouseMove windowX+46, windowY+yOffset+219
+	itemCoords := ""
 	Loop 60 {
 		pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+150 "|306|" windowHeight-300)
-		if (Gdip_ImageSearch(pBMScreen, bitmaps[items[chosenitem]], &itemCoords,,,,,5)) {
+		if (Gdip_ImageSearch(pBMScreen, bitmaps[items[chosenitem]], &itemCoords,,,,,5) = 1) {
 			Gdip_DisposeImage(pBMScreen)
 			break
 		}
+		lines := nm_ReadLines(pBMScreen)
+		row := nm_ItemRow(lines, items[chosenitem], windowHeight-300)
+		if row >= 0 {
+			itemCoords := "30," row
+			Gdip_DisposeImage(pBMScreen)
+			break
+		}
+		itemCoords := ""
 		for k,v in items {
-			if (Gdip_ImageSearch(pBMScreen, bitmaps[v], , , , , , 5)) {
+			if (nm_ItemRow(lines, v, windowHeight-300) >= 0 || Gdip_ImageSearch(pBMScreen, bitmaps[v], , , , , , 5) = 1) {
 				Send "{Wheel" (k > chosenItem ? "Up" : "Down") " 1}"
 				break
 			}
@@ -16797,6 +16807,7 @@ nm_Walk(tiles, MoveKey1, MoveKey2:=0){ ; string form of the function which holds
 }
 nm_createWalk(movement, name:="", vars:="") ; this function generates the 'walk' code and runs it for a given 'movement' (AHK code string), using movespeed correction if 'NewWalk' is enabled and legacy movement otherwise
 {
+	global NewWalk
 	; F13 is used by 'natro_macro.ahk' to tell 'walk' to complete a cycle
 	; F14 is held down by 'walk' to indicate that the cycle is in progress, then released when the cycle is finished
 	; F16 can be used by any script to pause / unpause the walk script, when unpaused it will resume from where it left off
@@ -19946,7 +19957,10 @@ nm_Feed(food){
 	nm_Reset(0,0,0,1)
 	nm_setStatus("Feeding", food)
 	;feed
-	nm_InventorySearch(food)
+	if !nm_InventorySearch(food) {
+		nm_setStatus("Missing", food)
+		return 0
+	}
 	hwnd := GetRobloxHWND()
 	offsetY := GetYOffset(hwnd)
 	Loop 10
@@ -19979,13 +19993,14 @@ nm_Feed(food){
 			}
 		}
 
-		if ((Gdip_ImageSearch(pBMScreen, bitmaps[food], &pos, , , 306, , 10, , 5) != 1) || (Gdip_ImageSearch(pBMScreen, bitmaps["feed"], , (54*windowWidth)//100-300, , , , 2, , 2) = 1)) {
+		pos := nm_ItemPosition(pBMScreen, food, offsetY)
+		if (!pos || (Gdip_ImageSearch(pBMScreen, bitmaps["feed"], , (54*windowWidth)//100-300, , , , 2, , 2) = 1)) {
 			Gdip_DisposeImage(pBMScreen)
 			break
 		}
 		Gdip_DisposeImage(pBMScreen)
 
-		MouseClickDrag "Left", windowX+30, windowY+SubStr(pos, InStr(pos, ",")+1)+190, windowX+windowWidth//2, windowY+41*windowHeight//100-10*(A_Index-1), 5
+		MouseClickDrag "Left", windowX+30, windowY+pos[2], windowX+windowWidth//2, windowY+41*windowHeight//100-10*(A_Index-1), 5
 		Sleep 500
 	}
 	Loop 20 {
@@ -21229,6 +21244,13 @@ ba_placePlanter(fieldName, planter, planterNum, atField:=0){
 	Loop 10
 	{
 		GetRobloxClientPos(hwnd)
+		if A_Index > 1 {
+			prompt := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
+			try waiting := nm_PlanterPrompt(prompt, "yes", &pos)
+			finally Gdip_DisposeImage(prompt)
+			if waiting
+				break
+		}
 		pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+150 "|" windowWidth//2 "|" Max(480, windowHeight-offsetY-150))
 
 		if (A_Index = 1)
@@ -21258,13 +21280,14 @@ ba_placePlanter(fieldName, planter, planterNum, atField:=0){
 			}
 		}
 
-		if ((Gdip_ImageSearch(pBMScreen, bitmaps[planterName], &planterPos, , , 306, , 10, , 5) != 1) || (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], , windowWidth//2-250, , , , 2, , 2) = 1)) {
+		planterPos := nm_ItemPosition(pBMScreen, planterName, offsetY)
+		if (!planterPos || (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], , windowWidth//2-250, , , , 2, , 2) = 1)) {
 			Gdip_DisposeImage(pBMScreen)
 			break
 		}
 		Gdip_DisposeImage(pBMScreen)
 
-		MouseClickDrag "Left", windowX+30, windowY+SubStr(planterPos, InStr(planterPos, ",")+1)+190, windowX+windowWidth//2, windowY+windowHeight//2, 5
+		MouseClickDrag "Left", windowX+30, windowY+planterPos[2], windowX+windowWidth//2, windowY+windowHeight//2, 5
 		Sleep 200
 	}
 	Loop 50
@@ -21272,7 +21295,7 @@ ba_placePlanter(fieldName, planter, planterNum, atField:=0){
 		GetRobloxClientPos(hwnd)
 		loop 3 {
 			pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-			if (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], &pos, , , , , 2, , 2) = 1) {
+			if (nm_PlanterPrompt(pBMScreen, "yes", &pos)) {
 				MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
 				Sleep 150
 				Click
@@ -21396,7 +21419,7 @@ ba_harvestPlanter(planterNum){
 		if ((HarvestFullGrown = 1) && !PlanterHarvestNow%planterNum%) {
 			loop 3 {
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["no"], &pos, , , , , 2, , 3) = 1) {
+				if (nm_PlanterPrompt(pBMScreen, "no", &pos)) {
 					MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
 					Sleep 150
 					Click
@@ -21412,7 +21435,7 @@ ba_harvestPlanter(planterNum){
 		else {
 			loop 3 {
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], &pos, , , , , 2, , 2) = 1) {
+				if (nm_PlanterPrompt(pBMScreen, "yes", &pos)) {
 					MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
 					Sleep 150
 					Click
@@ -21735,6 +21758,13 @@ mp_PlantPlanter(PlanterIndex) {
 	Loop 10
 	{
 		GetRobloxClientPos(hwnd)
+		if A_Index > 1 {
+			prompt := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
+			try waiting := nm_PlanterPrompt(prompt, "yes", &pos)
+			finally Gdip_DisposeImage(prompt)
+			if waiting
+				break
+		}
 		pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+150 "|" windowWidth//2 "|" Max(480, windowHeight-offsetY-150))
 
 		if (A_Index = 1)
@@ -21762,13 +21792,14 @@ mp_PlantPlanter(PlanterIndex) {
 			}
 		}
 
-		if ((Gdip_ImageSearch(pBMScreen, bitmaps[MPlanterName], &planterPos, , , 306, , 10, , 5) != 1) || (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], , windowWidth//2-250, , , , 2, , 2) = 1)) {
+		planterPos := nm_ItemPosition(pBMScreen, MPlanterName, offsetY)
+		if (!planterPos || (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], , windowWidth//2-250, , , , 2, , 2) = 1)) {
 			Gdip_DisposeImage(pBMScreen)
 			break
 		}
 		Gdip_DisposeImage(pBMScreen)
 
-		MouseClickDrag "Left", windowX+30, windowY+SubStr(planterPos, InStr(planterPos, ",")+1)+190, windowX+windowWidth//2, windowY+windowHeight//2, 5
+		MouseClickDrag "Left", windowX+30, windowY+planterPos[2], windowX+windowWidth//2, windowY+windowHeight//2, 5
 		Sleep 200
 	}
 	Loop 50
@@ -21776,7 +21807,7 @@ mp_PlantPlanter(PlanterIndex) {
 		GetRobloxClientPos(hwnd)
 		loop 3 {
 			pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-			if (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], &pos, , , , , 2, , 2) = 1) {
+			if (nm_PlanterPrompt(pBMScreen, "yes", &pos)) {
 				MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
 				Sleep 150
 				Click
@@ -21911,13 +21942,14 @@ mp_UseGlitter(PlanterIndex, atField:=0) {
 			}
 		}
 
-		if ((Gdip_ImageSearch(pBMScreen, bitmaps["glitter"], &glitterPos, , , 306, , 10, , 5) != 1)) {
+		glitterPos := nm_ItemPosition(pBMScreen, "glitter", offsetY)
+		if (!glitterPos) {
 			Gdip_DisposeImage(pBMScreen)
 			break
 		}
 		Gdip_DisposeImage(pBMScreen)
 
-		MouseClickDrag "Left", windowX+30, windowY+SubStr(glitterPos, InStr(glitterPos, ",")+1)+190, windowX+windowWidth//2, windowY+windowHeight//2, 5
+		MouseClickDrag "Left", windowX+30, windowY+glitterPos[2], windowX+windowWidth//2, windowY+windowHeight//2, 5
 		Sleep 200
 	}
 
@@ -22036,7 +22068,7 @@ mp_HarvestPlanter(PlanterIndex) {
 		if ((PlanterHarvestFull%PlanterIndex% == "Full") && !PlanterHarvestNow%PlanterIndex%) {
 			loop 3 {
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["no"], &pos, , , , , 2, , 3) = 1) {
+				if (nm_PlanterPrompt(pBMScreen, "no", &pos)) {
 					MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
 					Sleep 150
 					Click
@@ -22055,7 +22087,7 @@ mp_HarvestPlanter(PlanterIndex) {
 		else {
 			loop 3 {
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], &pos, , , , , 2, , 2) = 1) {
+				if (nm_PlanterPrompt(pBMScreen, "yes", &pos)) {
 					MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
 					Sleep 150
 					Click

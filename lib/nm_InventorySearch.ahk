@@ -1,4 +1,5 @@
-﻿nm_InventorySearch(item, direction:="down", prescroll:=0, prescrolldir:="", scrolltoend:=1, max:=70){ ;~ item: string of item; direction: down or up; prescroll: number of scrolls before direction switch; prescrolldir: direction to prescroll, set blank for same as direction; scrolltoend: set 0 to omit scrolling to top/bottom after prescrolls; max: number of scrolls in total
+﻿#Include InventoryOCR.ahk
+nm_InventorySearch(item, direction:="down", prescroll:=0, prescrolldir:="", scrolltoend:=1, max:=70){ ;~ item: string of item; direction: down or up; prescroll: number of scrolls before direction switch; prescrolldir: direction to prescroll, set blank for same as direction; scrolltoend: set 0 to omit scrolling to top/bottom after prescrolls; max: number of scrolls in total
 	global bitmaps
 	static hRoblox:=0, l:=0
 
@@ -72,11 +73,10 @@
 			}
 		}
 
-		if (Gdip_ImageSearch(pBMScreen, bitmaps[item], &pos, , , , , 10, , 5) = 1) {
-			Gdip_DisposeImage(pBMScreen)
-			break ; item found
-		}
-		Gdip_DisposeImage(pBMScreen)
+		try pos := nm_ItemPosition(pBMScreen, item, offsetY)
+		finally Gdip_DisposeImage(pBMScreen)
+		if pos
+			return pos
 
 		switch A_Index
 		{
@@ -97,5 +97,5 @@
 		}
 		Sleep 500 ; wait for scroll to finish
 	}
-	return (pos ? [30, SubStr(pos, InStr(pos, ",")+1)+190] : 0) ; return list of coordinates for dragging
+	return 0
 }
