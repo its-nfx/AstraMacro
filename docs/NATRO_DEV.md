@@ -2,6 +2,14 @@
 
 Срез Astra e8f0afe, база 094f9c7. Сверены исходники, история и встроенные PNG из [Dev main](https://github.com/NatroTeam/NatroMacroDev/compare/c2da17b...1cda661). Главный скрипт и StatMonitor в c2da17b совпали с базой после нормализации BOM и строк. Сторонний код и DLL не запускались. Результаты не подтверждают работу в игре.
 
+## Дополнение · PR 121
+
+Сверены [изменения](https://github.com/NatroTeam/NatroMacroDev/pull/121/files) и [итоговый скрипт](https://github.com/NatroTeam/NatroMacroDev/blob/163384647037cc4ce9f1956d2229018865ce3aea/submacros/natro_macro.ahk) с Astra eb2a3d4. Код Dev не запускался.
+
+- Для инвентаря Windows OCR читает строки, InventoryQueries учитывает варианты написания названий плантеров. Проверить на PNG из RDP название и координаты без кликов, включая похожие названия и отсутствие предмета. Учитывать отличия прокрутки и положения списка. Автоматическую расстановку это само по себе не проверяет.
+- Таймер относится к Sticker Stack. Чтение множителей баффов и Walk остаётся отдельной задачей. В nm_bugDeathCheck сохранились два поиска mantis.png, в nm_Mondo остался mondobuff.png. Обработку ошибок Astra сохраняем.
+- В nm_createWalk можно явно объявить global NewWalk. Сбой у нас не воспроизведён. Функции AverageColorFromImage у нас нет, но в lib/Gdip_ImageSearch.ahk при ошибке блокировки шаблона обнаружен аналогичный вызов Gdip_UnlockBits без передачи по ссылке. Проверить отдельно с уже заблокированным шаблоном.
+
 ## Что вошло в main
 
 | Узел | Отличие от Astra | Решение для проверки |
