@@ -1,4 +1,4 @@
-; StatMonitor only. The 38 px bar starts 6 px below the top of its capture.
+; StatMonitor. The 38 px bar starts 6 px below the top of its capture.
 ; Keep legacy results unless both the icon and the printed multiplier match.
 ReadStatStacks(bitmap, width, values, slot) {
 	if bitmap && width >= 38 && !Gdip_LockBits(bitmap, 0, 0, width, 50, &stride, &scan, &data, 1)
@@ -10,17 +10,7 @@ ReadStatStacks(bitmap, width, values, slot) {
 				key := StatStackIcon(base, stride)
 				if !key
 					continue
-				rows := []
-				Loop 24 {
-					ptr := base + (A_Index+21)*stride
-					bits := 0
-					Loop Min(44, width-left) {
-						c := NumGet(ptr, (A_Index-1)*4, "UInt")
-						if (((c>>16)&255)*3 + ((c>>8)&255)*6 + (c&255) > 1600)
-							bits |= 1 << (A_Index-1)
-					}
-					rows.Push(bits)
-				}
+				rows := StackRows(base+22*stride, stride, width-left)
 				count := StatMultiplier(rows, key = "blessing" ? 100 : key = "inspire" ? 50 : 10)
 				if count && values[key][slot] <= 1
 					values[key][slot] := count
@@ -138,4 +128,41 @@ StatMultiplier(rows, cap) {
 		}
 	}
 	return 0
+}
+
+StackRows(base, stride, available) {
+	rows := []
+	Loop 24 {
+		ptr := base + (A_Index-1)*stride
+		bits := 0
+		Loop Min(44, available) {
+			c := NumGet(ptr, (A_Index-1)*4, "UInt")
+			if (((c>>16)&255)*3 + ((c>>8)&255)*6 + (c&255) > 1600)
+				bits |= 1 << (A_Index-1)
+		}
+		rows.Push(bits)
+	}
+	return rows
+}
+
+; Walk captures 30 rows starting 18 px below the StatMonitor capture.
+WalkHaste(bitmap, width, legacy) {
+	if legacy > 1 || !bitmap || width < 38
+		return legacy
+	if Gdip_LockBits(bitmap, 0, 0, width, 30, &stride, &scan, &data, 1)
+		return legacy
+	try {
+		Loop width // 38 {
+			left := (A_Index-1)*38
+			base := scan + left*4
+			if StatNear(NumGet(base+22*stride, 24, "UInt"), 0xf0f0f0)
+				&& StatNear(NumGet(base+stride, 80, "UInt"), 0x919191)
+				&& StatNear(NumGet(base+20*stride, 32, "UInt"), 0xf0f0f0)
+				&& StatNear(NumGet(base+17*stride, 40, "UInt"), 0x919191) {
+				rows := StackRows(base+4*stride, stride, width-left)
+				return Max(1, StatMultiplier(rows, 10))
+			}
+		}
+	} finally Gdip_UnlockBits(bitmap, &data)
+	return legacy
 }

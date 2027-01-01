@@ -1,3 +1,4 @@
+#Include "StatStacks.ahk"
 ﻿pToken := Gdip_Startup()
 
 ; buff characters for stack detection
@@ -100,6 +101,8 @@ DetectMovespeed(&s, &f, hasteCap:=0)
 		}
 	}
 	
+	haste := WalkHaste(pBMArea, windowWidth, haste)
+
 	; find other movespeed affecting buffs (haste+, bear, oil, super smoothie)
 	haste_plus := (Gdip_ImageSearch(pBMArea, bitmaps["pBMHastePlus"], , , 25, , 27, , , 2) = 1) ; SearchDirection 2 is faster for on/off
 	oil := (Gdip_ImageSearch(pBMArea, bitmaps["pBMOil"], , , 25, , 27, 4, , 2) = 1)
