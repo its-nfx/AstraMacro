@@ -1,5 +1,5 @@
-#Include "StatStacks.ahk"
-﻿pToken := Gdip_Startup()
+﻿#Include "StatStacks.ahk"
+pToken := Gdip_Startup()
 
 ; buff characters for stack detection
 buff_characters := Map()

@@ -16906,6 +16906,7 @@ nm_createWalk(movement, name:="", vars:="") ; this function generates the 'walk'
 
 	ExitFunc(*)
 	{
+		global pToken
 		Send "{' LeftKey ' up}{' RightKey ' up}{' FwdKey ' up}{' BackKey ' up}{' SC_Space ' up}{F14 up}{' SC_E ' up}"
 		try Gdip_Shutdown(pToken)
 	}
