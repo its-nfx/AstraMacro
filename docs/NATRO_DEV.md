@@ -1,5 +1,9 @@
 # Сравнение Astra и NatroMacroDev · 29 декабря 2026
 
+## Выход за границу поля · Natro 1.2.0
+
+В [релизе](https://github.com/NatroTeam/NatroMacro/releases/tag/v1.2.0) заявлены улучшения чтения Haste и коррекции скорости через DLL, а также компенсации сноса. В Astra ef97e09 DetectMovespeed в lib/Walk.ahk читает цифры отдельно от StatMonitor. При FieldDriftCheck и паттерне кроме Stationary основной скрипт вызывает nm_fieldDriftCompensation, которая зависит от поиска спринклера. Уточнить поле, паттерн, размер, ширину, скорость, Drift Comp и характер сноса. Проверка по коду, без переноса DLL и запуска игры.
+
 Срез Astra e8f0afe, база 094f9c7. Сверены исходники, история и встроенные PNG из [Dev main](https://github.com/NatroTeam/NatroMacroDev/compare/c2da17b...1cda661). Главный скрипт и StatMonitor в c2da17b совпали с базой после нормализации BOM и строк. Сторонний код и DLL не запускались. Результаты не подтверждают работу в игре.
 
 ## Дополнение · PR 121
